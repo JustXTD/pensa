@@ -28,8 +28,25 @@ setStill(store.get('pensa-still') === '1');
 still.addEventListener('click', () => { const on = !root.classList.contains('still'); setStill(on); store.set('pensa-still', on ? '1' : null); });
 
 // Film
-const play = $('#play');
-play?.addEventListener('click', () => { const v = $('#video'); v.src = v.dataset.src; v.controls = true; play.parentNode.classList.add('on'); v.play().catch(() => {}); v.focus(); });
+// Film rusza sam (bez dźwięku, tego wymagają przeglądarki), gdy jest na ekranie, i staje poza nim. Przy zatrzymanych animacjach zostają zwykłe przyciski odtwarzacza
+const film = $('#video'), sound = $('#sound');
+let seen = false;
+const runFilm = () => {
+  if (!film) return;
+  const c = calm(); film.controls = c; sound.hidden = c;
+  if (!seen) { film.pause(); return; }
+  if (!film.src) film.src = film.dataset.src;
+  if (c) { film.pause(); return; }
+  film.play().catch(e => { if (e.name === 'NotAllowedError' && !film.muted) { film.muted = true; film.play().catch(() => {}); } });
+};
+if (film) {
+  film.muted = true;
+  film.addEventListener('volumechange', () => sound.setAttribute('aria-pressed', !film.muted));
+  sound.addEventListener('click', () => { film.muted = !film.muted; if (!film.muted) film.currentTime = 0; runFilm(); });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; runFilm(); }, {threshold: .35}).observe(film);
+  matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', runFilm);
+  still.addEventListener('click', runFilm);
+}
 
 // Pasek dostępne / zablokowane / wydane, wspólny dla karty i podróży
 const purse = (a, h, s) => { [['#pa', a], ['#ph', h], ['#ps', s]].forEach(([q, n]) => roll($(q), n)); ['a', 'h', 's'].forEach((c, i) => { const n = [a, h, s][i], el = $('.split .' + c); el.style.flex = `${n} 0 0`; el.style.display = n ? '' : 'none'; }); };
