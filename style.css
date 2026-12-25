@@ -60,9 +60,14 @@ small{font-size:14.5px;line-height:1.45}
 .state{padding:clamp(110px,17vw,260px) 0;text-align:center}.state h2{max-width:11.5em;margin:0 auto .5em;font-size:clamp(44px,7.8vw,136px)}.state p{font-size:clamp(20px,2vw,32px);line-height:1.35;color:var(--soft);max-width:26em;margin:0 auto}
 .scene+.scene{margin-top:0}
 
-/* Film */
-.film{padding:clamp(90px,12vw,190px) 0;text-align:center}.film h2{margin-bottom:.6em}
-.frame{position:relative;border-radius:clamp(24px,3.2vw,52px);overflow:clip;background:var(--ink);aspect-ratio:16/9}.frame video{width:100%;height:100%;object-fit:cover}.frame #sound{position:absolute;right:clamp(12px,2vw,28px);bottom:clamp(12px,2vw,28px);width:52px;height:52px;padding:13px;border:0;border-radius:50%;background:#0b0714b3;color:#fff;cursor:pointer}#sound svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .onn{display:none}#sound[hidden]{display:none}
+/* Film na początku strony. Proporcje pilnują, żeby kadrowanie nie obcinało napisów w filmie */
+.reel{position:relative;isolation:isolate;overflow:clip;display:grid;align-items:end;background:var(--ink);height:calc(100svh - 46px);min-height:43.5vw;max-height:62vw}
+.reel picture,.reel video{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}.reel picture img{width:100%;height:100%;object-fit:cover}
+.reel video{opacity:0;transition:opacity .3s}.reel.on video{opacity:1}
+.reel::after{content:"";position:absolute;inset:auto 0 0;height:clamp(150px,30%,300px);z-index:-1;background:linear-gradient(#0b071400,#0b0714b8)}
+.reel .wrap{display:flex;align-items:center;gap:14px 22px;padding-bottom:clamp(18px,3.2svh,36px)}.reel small{max-width:46em;margin-right:auto;color:#fff}
+.rnd{flex:none;width:52px;height:52px;padding:13px;border:0;border-radius:50%;background:#0b0714b3;color:#fff;cursor:pointer}.rnd:hover{background:var(--ink)}.rnd svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.rnd[aria-pressed=true] .off,.rnd[aria-pressed=false] .onn{display:none}.rnd[hidden]{display:none}.rnd+.rnd{margin-left:-10px}
+@media (max-width:600px) and (max-aspect-ratio:4/5){.reel{--pod:88px;height:calc(100svh - 46px + var(--pod));min-height:calc(150vw + var(--pod));max-height:calc(195vw + var(--pod))}.reel picture,.reel video{height:calc(100% - var(--pod))}.reel::after{bottom:var(--pod);height:150px}.reel .wrap{flex-wrap:wrap;gap:18px 12px;padding-bottom:0}.reel .btn{flex:1;order:1}.reel .rnd{order:2;width:56px;height:56px}.rnd+.rnd{margin:0}.reel small{order:3;flex:0 0 100%;font-size:12.5px;line-height:1.35;height:var(--pod);padding-top:16px;color:#d5cdea}}
 
 /* Licencje */
 .lic{background:var(--pale);padding:clamp(90px,11vw,170px) 0}.lic h2{max-width:11em}.lic h2+p{font-size:clamp(19px,1.7vw,27px);line-height:1.35;margin:28px 0 clamp(44px,5vw,80px);max-width:32em;color:var(--soft)}
@@ -128,14 +133,12 @@ html:not(.still) .clip picture{animation:settle linear both;animation-timeline:v
 html:not(.still) .clip .say>*{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 34%}
 html:not(.still) .rise{animation:up linear both;animation-timeline:view();animation-range:entry 0% cover 26%}
 html:not(.still) .state h2 span{animation:lit linear both;animation-timeline:view();animation-range:cover 18% cover 42%}
-html:not(.still) .frame{animation:wide linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
 }}
 @keyframes up{from{opacity:0;transform:translateY(60px)}}
 @keyframes near{from{transform:scale(1.12)}}
 @keyframes grow{from{clip-path:inset(9% 8% 0 round 70px)}to{clip-path:inset(0 round 0)}}
 @keyframes settle{from{transform:scale(1.16)}}
 @keyframes lit{from{color:#d9d2e8}}
-@keyframes wide{from{transform:scale(.74)}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition-duration:.01ms!important;animation-duration:.01ms!important}@view-transition{navigation:none}}
 .still *{transition-duration:.01ms!important;animation:none!important}
 
@@ -155,6 +158,6 @@ html:not(.still) .frame{animation:wide linear both;animation-timeline:view();ani
 .line{flex-wrap:wrap}.line input{flex:1 1 100%}.line .btn{flex:1}
 .steps{grid-template-columns:1fr 1fr}.purse.row{grid-template-columns:1fr}.purse.row p{flex-direction:row;justify-content:space-between}.how{min-height:5.2em}
 .term{left:42%;top:7%}#tcard{width:88%;left:-6%}#tcard.go{transform:translate(20%,-46%) rotate(-7deg) scale(.8)}
-.frame{margin:0 -8px}.frame .btn{min-height:50px;padding:0 24px;font-size:17px;bottom:18px}
+
 }
 @media (max-width:370px){.getapp{font-size:14.5px;gap:8px}.getapp span{font-size:13px;padding:3px 9px}}

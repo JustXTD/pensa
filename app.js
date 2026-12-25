@@ -27,25 +27,27 @@ const still = $('#still'), setStill = on => { root.classList.toggle('still', on)
 setStill(store.get('pensa-still') === '1');
 still.addEventListener('click', () => { const on = !root.classList.contains('still'); setStill(on); store.set('pensa-still', on ? '1' : null); });
 
-// Film
-// Film rusza sam (bez dźwięku, tego wymagają przeglądarki), gdy jest na ekranie, i staje poza nim. Przy zatrzymanych animacjach zostają zwykłe przyciski odtwarzacza
-const film = $('#video'), sound = $('#sound');
-let seen = false;
-const runFilm = () => {
-  if (!film) return;
-  const c = calm(); film.controls = c; sound.hidden = c;
-  if (!seen) { film.pause(); return; }
-  if (!film.src) film.src = film.dataset.src;
-  if (c) { film.pause(); return; }
-  film.play().catch(e => { if (e.name === 'NotAllowedError' && !film.muted) { film.muted = true; film.play().catch(() => {}); } });
-};
+// Film na początku rusza sam (bez dźwięku, tego wymagają przeglądarki), leci w pętli i staje poza ekranem. Przy zatrzymanych animacjach czeka na przycisk
+const film = $('#video');
 if (film) {
+  const sound = $('#sound'), go = $('#roll'), tall = matchMedia('(max-width:600px) and (max-aspect-ratio:4/5)'), quiet = matchMedia('(prefers-reduced-motion:reduce)');
+  let seen = false, asked = null;
+  const run = () => {
+    const want = seen && (asked ?? !calm());
+    if (!want) { film.pause(); return; }
+    const src = tall.matches ? film.dataset.m : film.dataset.src;
+    if (film.getAttribute('src') !== src) film.src = src;
+    film.play().catch(e => { if (e.name !== 'NotAllowedError') return; if (film.muted) go.hidden = false; else { film.muted = true; film.play().catch(() => { go.hidden = false; }); } });
+  };
+  const mode = () => { asked = null; go.hidden = !calm(); run(); };
   film.muted = true;
+  film.addEventListener('playing', () => { film.parentNode.classList.add('on'); go.setAttribute('aria-pressed', true); });
+  film.addEventListener('pause', () => go.setAttribute('aria-pressed', false));
   film.addEventListener('volumechange', () => sound.setAttribute('aria-pressed', !film.muted));
-  sound.addEventListener('click', () => { film.muted = !film.muted; if (!film.muted) film.currentTime = 0; runFilm(); });
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; runFilm(); }, {threshold: .35}).observe(film);
-  matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change', runFilm);
-  still.addEventListener('click', runFilm);
+  sound.addEventListener('click', () => { film.muted = !film.muted; if (!film.muted) asked = true; run(); });
+  go.addEventListener('click', () => { asked = film.paused; run(); });
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, {threshold: .2}).observe(film);
+  tall.addEventListener('change', run); quiet.addEventListener('change', mode); still.addEventListener('click', mode); mode();
 }
 
 // Pasek dostępne / zablokowane / wydane, wspólny dla karty i podróży
