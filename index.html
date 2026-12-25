@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PensaPay: account, travel, live</title>
+<meta name="description" content="One account and card for travel, live shopping, everyday money and crypto. In preparation, with licences planned in Latvia.">
+<meta property="og:title" content="PensaPay: account, travel, live"><meta property="og:description" content="One account and card for travel, live shopping, everyday money and crypto. In preparation, with licences planned in Latvia."><meta property="og:type" content="website">
+<meta name="theme-color" content="#0b0714">
+<link rel="icon" href="icon.png">
+<link rel="preload" href="fonts/montserrat-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="p-home">
+<a class="skip" href="#main">Skip to content</a>
+<!-- Gdy będą linki do App Store i Google Play, podmień tu href i usuń etykietę. -->
+<a class="getapp" href="#waitlist"><b>Download our app now</b><span>Coming soon</span></a>
+<header class="top"><div class="bar">
+  <a class="logo" href="#main" aria-label="PensaPay, home"><img src="logo.png" width="1227" height="295" alt=""></a>
+  <nav id="menu" aria-label="Main navigation"><a href="card.html">Card</a><a href="travel.html">Travel</a><a href="live-shopping.html">Live shopping</a><a href="crypto.html">Crypto</a><a href="#licences">Licences</a></nav>
+  <details class="lang"><summary aria-label="Language: English">EN</summary><div><a href="index.html" lang="en" hreflang="en" aria-current="true">English</a><a href="pl/index.html" lang="pl" hreflang="pl">Polski</a><a href="lv/index.html" lang="lv" hreflang="lv">Latviešu</a></div></details>
+  <a class="btn white small" href="#waitlist">Join the waitlist</a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i></button>
+</div></header>
+<main id="main">
+<section class="hero side dark"><picture><source media="(max-width:760px)" srcset="img/hero-m.webp"><img src="img/hero.webp" alt="" width="2040" height="1190" fetchpriority="high"></picture><div class="wrap"><div class="say"><h1>Money made for going places</h1><p>Book the trip, buy from the stream and pay with one card. PensaPay keeps it all in one account.</p><div class="acts"><a class="btn white" href="#waitlist">Join the waitlist</a><a class="btn glass" href="#film">Play the film</a></div><small>In preparation. Services start only once licences are granted.</small></div></div></section>
+<section class="state"><div class="wrap"><h2><span>Your</span> <span>account</span> <span>should</span> <span>do</span> <span>more</span> <span>than</span> <span>sit</span> <span>there</span></h2><p class="rise">Hotels, flights, live streams and crypto each want their own app. We are building one that covers all four.</p></div></section>
+<section class="scene mid dark" id="card"><div class="clip"><picture><source media="(max-width:760px)" srcset="img/metal-m.webp"><img src="img/metal.webp" alt="" width="2040" height="1147" loading="lazy"></picture><div class="wrap"><div class="say"><h2>One card for all of it</h2><p>Virtual on your phone, physical in your pocket. Both draw on the same account.</p><a class="btn white" href="card.html">Learn more</a></div></div></div></section>
+<section class="scene side light" id="travel"><div class="clip"><picture><source media="(max-width:760px)" srcset="img/walizka-m.webp"><img src="img/walizka.webp" alt="" width="2040" height="1147" loading="lazy"></picture><div class="wrap"><div class="say"><h2>Pack once. Pay once.</h2><p>Stay, flight, local transport and car, booked where your money already is.</p><a class="btn ink" href="travel.html">Learn more</a></div></div></div></section>
+<section class="scene side light" id="live"><div class="clip"><picture><source media="(max-width:760px)" srcset="img/studio-m.webp"><img src="img/studio.webp" alt="" width="2040" height="1147" loading="lazy"></picture><div class="wrap"><div class="say"><h2>See it live. Buy it live.</h2><p>Pay without leaving the stream you are watching.</p><a class="btn ink" href="live-shopping.html">Learn more</a></div></div></div></section>
+<section class="scene mid dark" id="crypto"><div class="clip"><picture><source media="(max-width:760px)" srcset="img/monety-m.webp"><img src="img/monety.webp" alt="" width="2040" height="1147" loading="lazy"></picture><div class="wrap"><div class="say"><h2>Out of euros? Crypto steps in</h2><p>One tap can draw on several balances, in the order you choose.</p><a class="btn white" href="crypto.html">Learn more</a><small>Crypto-assets can lose value quickly, including all of it.</small></div></div></div></section>
+<section class="film" id="film"><div class="wrap"><h2>The idea in 26 seconds</h2><div class="frame"><video id="video" preload="none" playsinline poster="film/okladka-en.webp" width="1920" height="1080" data-src="film/pensapay-en.mp4"></video><button id="play" class="btn white">Play the film</button></div></div></section>
+<section class="lic" id="licences"><div class="wrap"><h2>Four licences planned in Latvia</h2><p>Each part of PensaPay opens only after its own authorisation is granted. None has been granted yet.</p><ul><li class="rise"><em>Planned</em><h3>Electronic money <abbr>EMI</abbr></h3><p>For the account, the card and payments.</p></li><li class="rise"><em>Planned</em><h3>Crypto-asset services <abbr>CASP</abbr></h3><p>For the crypto balance, under the EU’s MiCA rules.</p></li><li class="rise"><em>Planned</em><h3>Insurance</h3><p>We will announce the scope once it is settled.</p></li><li class="rise"><em>Planned</em><h3>Crowdfunding</h3><p>Under the EU crowdfunding regulation. Details to follow.</p></li></ul><small>We plan to apply to Latvijas Banka, the financial supervisor in Latvia. Licence numbers will appear here once granted.</small></div></section>
+<section class="wait" id="waitlist"><div class="wrap">
+  <div class="left"><h2>Bring friends, get in sooner</h2><p>Join the queue for the closed beta. Every friend who joins with your link and confirms their email moves you up to 10 places forward.</p>
+    <form id="join" data-api="api/waitlist.php" novalidate>
+      <label for="wmail">Email</label><div class="line"><input id="wmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required><button class="btn ink">Join the queue</button></div>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="ok"><input type="checkbox" name="ok" value="1" id="wok" required><span>Email me about my place in the queue and the beta. I can leave at any time.</span></label>
+    </form>
+    <div id="mine" hidden><p class="big"><span>Your place</span><b id="mplace"></b></p><p id="mfriends"></p><label for="mlink">Your invitation link</label><div class="line"><input id="mlink" readonly><button class="btn ink" type="button" id="mcopy">Copy</button></div><div class="share" id="mshare"></div></div>
+    <p id="wout" role="status"></p>
+  </div>
+  <div class="queue"><div class="qtop"><span>Example</span><p>Your place <b id="qnum">58</b></p></div><div id="dots" aria-hidden="true"></div><button class="btn ink" type="button" id="invite">Invite a friend</button></div>
+</div></section>
+<section class="faq" id="faq"><div class="wrap"><h2>Questions and answers</h2><div><details open><summary>Can I open an account yet?</summary><p>Not yet. Join the waitlist and we will write when the closed beta opens.</p></details><details><summary>Is PensaPay a bank?</summary><p>No. We are preparing to apply for four authorisations in Latvia: electronic money, crypto-asset services, insurance and crowdfunding.</p></details><details><summary>Do I need crypto to use the card?</summary><p>No. The account, card, travel and live shopping are designed to work in ordinary currencies. The crypto balance will be optional.</p></details><details><summary>How much will it cost?</summary><p>We will publish the full price list before launch, including card, exchange and crypto fees.</p></details><details><summary>How does the queue work?</summary><p>You get a place when you confirm your email. Each friend who confirms through your link moves you up to 10 places forward. A place in the queue is not a promise of an account.</p></details></div></div></section>
+<section class="part" id="partners"><div class="wrap"><div><h2>Launch with us</h2><p>We are looking for travel suppliers, creators, brands and payment companies.</p></div>
+  <form id="contact" data-api="api/contact.php" novalidate>
+    <label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@company.com" required>
+    <label for="topic">Topic</label><select id="topic" name="topic"><option value="travel">Travel and transport</option><option value="live">Creators and brands</option><option value="payments">Payments and technology</option><option value="other">Something else</option></select>
+    <label for="msg">Message</label><textarea id="msg" name="msg" rows="4" required></textarea>
+    <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="ok"><input type="checkbox" name="ok" value="1" id="cok" required><span>I agree to be contacted by email about this.</span></label>
+    <button class="btn">Send</button><p id="cout" role="status"></p>
+  </form></div></section>
+</main>
+<footer><div class="wrap">
+  <img class="flogo" src="logo-full.png" width="1227" height="295" alt="PensaPay" loading="lazy">
+  <nav aria-label="Footer"><div><h4>Product</h4><a href="card.html">Card</a><a href="travel.html">Travel</a><a href="live-shopping.html">Live shopping</a><a href="crypto.html">Crypto</a></div><div><h4>PensaPay</h4><a href="#waitlist">Join the waitlist</a><a href="#licences">Licences</a><a href="#partners">Partners</a><a href="#faq">Questions</a><a href="#film">Film</a></div></nav>
+  <p>PensaPay is in preparation and does not currently provide payment, electronic money, crypto-asset, insurance or crowdfunding services. This website is for information only and is not an offer or investment advice. The features described are plans and may change.</p><p>Apple Pay, Google Pay and TikTok are trademarks of their respective owners. Their mention does not imply a partnership.</p>
+  <button id="still" type="button">Pause animations</button>
+</div></footer>
+<script type="application/json" id="ui">{"motion":["Pause animations","Play animations"],"ok":"Paid","hold":"Held","tap":"Ready to tap","how":["The hotel holds €312. The money is still yours, but you cannot spend it.","During the stay nothing changes. The hold stays separate from what you have spent.","At check-out the hotel charges €312 and the hold disappears.","If you cancel in time, the hold is released and the full balance is available again."],"of":"of","left":"untouched","covered":"Payment covered","short":"Declined, short by","bought":"Bought!","again":"Buy again","you":"You","order":"Order","paid":"paid","copied":"Copied","badMail":"Enter a valid email address.","noOk":"Tick the consent box first.","noMsg":"Write a few words so that we can reply.","demo":"This is a preview. Nothing was sent or saved.","demoWait":"This is a preview: nothing was saved. This is what people will see after confirming their email.","check":"Check your inbox and confirm your email to get your place.","sent":"Thank you, we have received your message.","fail":"That did not work. Please try again in a moment.","setup":"Sign-ups are not open yet.","many":"Too many attempts. Try again in an hour.","in":"You are in the queue.","bad":"This link has expired or was already used.","confirmQ":"Confirm your place in the queue?","confirmB":"Confirm","leaveQ":"Leave the queue and delete your email?","leaveB":"Leave the queue","gone":"Done. We have deleted your email.","friends":"Friends confirmed:","share":"I am in the queue for PensaPay. Join with my link:","invited":"A friend invited you."}</script>
+<script src="app.js"></script>
+</body>
+</html>

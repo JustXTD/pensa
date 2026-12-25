@@ -1,0 +1,135 @@
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const root = document.documentElement, lang = root.lang, T = JSON.parse($('#ui').textContent);
+const NB = '\u00a0', loc = {en: 'en-IE', pl: 'pl-PL', lv: 'lv-LV'}[lang];
+// Kwoty: €1,840 po angielsku, 1 840 € po polsku i łotewsku
+const num = n => n.toLocaleString(loc, {maximumFractionDigits: 0, useGrouping: 'always'});
+const eur = n => lang === 'en' ? '€' + num(n) : num(n) + NB + '€';
+const store = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }};
+const calm = () => root.classList.contains('still') || matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// Licznik, który płynnie dochodzi do nowej wartości
+const roll = (el, to, show = eur) => {
+  const from = +(el.dataset.n ?? to), t0 = performance.now(); el.dataset.n = to; const id = el.dataset.id = Math.random();
+  if (from === to || calm()) { el.textContent = show(to); return; }
+  const f = t => { if (el.dataset.id != id) return; const k = Math.min(1, (t - t0) / 600); el.textContent = show(Math.round(from + (to - from) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+};
+
+// Menu, język, animacje
+const menu = $('#menu'), burger = $('#burger'), langBox = $('.lang');
+const setMenu = on => { menu.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
+burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+menu.addEventListener('click', e => e.target.closest('a') && setMenu(false));
+addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); langBox.open = false; } });
+addEventListener('click', e => { if (!langBox.contains(e.target)) langBox.open = false; });
+const still = $('#still'), setStill = on => { root.classList.toggle('still', on); still.textContent = T.motion[+on]; };
+setStill(store.get('pensa-still') === '1');
+still.addEventListener('click', () => { const on = !root.classList.contains('still'); setStill(on); store.set('pensa-still', on ? '1' : null); });
+
+// Film
+const play = $('#play');
+play?.addEventListener('click', () => { const v = $('#video'); v.src = v.dataset.src; v.controls = true; play.parentNode.classList.add('on'); v.play().catch(() => {}); v.focus(); });
+
+// Pasek dostępne / zablokowane / wydane, wspólny dla karty i podróży
+const purse = (a, h, s) => { [['#pa', a], ['#ph', h], ['#ps', s]].forEach(([q, n]) => roll($(q), n)); ['a', 'h', 's'].forEach((c, i) => { const n = [a, h, s][i], el = $('.split .' + c); el.style.flex = `${n} 0 0`; el.style.display = n ? '' : 'none'; }); };
+
+if ($('#tapdemo')) {
+  purse(1840, 0, 0);
+  const card = $('#tcard'), lcd = $('.lcd'); let timers = [];
+  $$('.ctrl .seg button').forEach(b => b.addEventListener('click', () => {
+    const hold = +b.dataset.hold || 0, pay = +b.dataset.pay || 0;
+    $$('.ctrl .seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    timers.forEach(clearTimeout); lcd.className = 'lcd'; $('#tsum').textContent = eur(hold + pay); $('#tmsg').textContent = hold ? 'Hotel Miramar' : 'Metro Lisboa'; card.classList.add('go');
+    timers = [setTimeout(() => { lcd.classList.add(hold ? 'held' : 'paid'); $('#tmsg').textContent = hold ? T.hold : T.ok; purse(1840 - hold - pay, hold, pay); }, 620), setTimeout(() => card.classList.remove('go'), 1500)];
+  }));
+}
+
+if ($('#stay')) {
+  const S = [[1528, 312, 0], [1528, 312, 0], [1528, 0, 312], [1840, 0, 0]], btns = $$('.steps button');
+  const go = n => { btns.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); $('#how').textContent = T.how[n]; purse(...S[n]); };
+  btns.forEach((b, i) => b.addEventListener('click', () => go(i))); go(0);
+}
+
+if ($('#shop')) {
+  let n = 0; $$('.eur').forEach(e => { e.textContent = eur(+e.dataset.v); }); roll($('#sold'), 0);
+  $('#buy').addEventListener('click', () => {
+    n++; $('#buy').textContent = T.again;
+    $('#chat').insertAdjacentHTML('beforeend', `<p class="pop"><b>${T.you}</b> ${T.bought}</p>`); while ($('#chat').children.length > 3) $('#chat').firstChild.remove();
+    $('.none')?.remove(); $('#orders').insertAdjacentHTML('afterbegin', `<li><b>${T.order} ${n}</b><span>${eur(48)}, ${T.paid}</span></li>`); while ($('#orders').children.length > 4) $('#orders').lastChild.remove();
+    roll($('#sold'), n * 48);
+    if (!calm()) for (let i = 0; i < 8; i++) { const h = document.createElement('i'); h.textContent = '💜'; h.style.cssText = `--x:${Math.random() * 120 - 80}px;--r:${Math.random() * 60 - 30}deg;animation-delay:${i * 70}ms`; h.addEventListener('animationend', () => h.remove()); $('#fly').append(h); }
+  });
+}
+
+if ($('#cascade')) {
+  const P = [['Euro', 150, '#fff'], ['USDC', 220, '#cbb2ff'], ['Bitcoin', 180, '#19b9ff']]; let order = [0, 1, 2];
+  $('#falls').innerHTML = '<div class="fall"><p><b></b><span></span></p><div><i></i></div></div>'.repeat(3);
+  const draw = () => {
+    const want = +$('#amount').value, d = +$('#btc').value; let left = want;
+    $('#sum').textContent = eur(want); $('#btcv').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '%';
+    order.forEach((k, i) => { const [name, base, col] = P[k], has = k === 2 ? Math.round(base * (100 + d) / 100) : base, use = Math.min(left, has), el = $('#falls').children[i]; left -= use; el.querySelector('b').textContent = name; el.querySelector('span').textContent = use ? `${eur(use)} ${T.of} ${eur(has)}` : `${eur(has)}, ${T.left}`; const bar = el.querySelector('i'); bar.style.width = use / has * 100 + '%'; bar.style.background = col; });
+    $('#verdict').textContent = left ? `${T.short} ${eur(left)}` : T.covered; $('#verdict').classList.toggle('no', !!left);
+  };
+  $('#amount').addEventListener('input', draw); $('#btc').addEventListener('input', draw);
+  $('#order').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; order = b.dataset.o.split(',').map(Number); for (const x of $('#order').children) x.setAttribute('aria-pressed', x === b); draw(); });
+  draw();
+}
+
+// Podgląd (GitHub Pages albo własny komputer): formularze pokazują wynik, ale niczego nie wysyłają
+const preview = !location.hostname || /github\.io$|localhost|^127\./.test(location.hostname);
+const post = async (url, data) => { const r = await fetch(url, {method: 'POST', body: data}); let j = {}; try { j = await r.json(); } catch {} if (!r.ok) throw j.error || 'fail'; return j; };
+
+if ($('#join')) {
+  // Przykład kolejki: rząd to 10 osób, zaproszony znajomy przesuwa o jeden rząd
+  const dots = $('#dots'), spot = (el, n) => { el.style.left = (n % 10) * 10.3 + '%'; el.style.top = Math.floor(n / 10) * 17 + '%'; };
+  let line = Array.from({length: 60}, (_, i) => { const d = document.createElement('i'); if (i === 57) d.className = 'me'; dots.append(d); spot(d, i); return d; });
+  $('#invite').addEventListener('click', () => { const me = $('#dots .me'), at = line.indexOf(me), to = at < 10 ? 57 : at - 10; line.splice(at, 1); line.splice(to, 0, me); line.forEach(spot); roll($('#qnum'), to + 1, String); });
+  $('#qnum').dataset.n = 58;
+
+  const form = $('#join'), out = $('#wout'), api = form.dataset.api, q = new URLSearchParams(location.search);
+  const say = (s, extra = '') => { out.textContent = s; if (extra) out.append(extra); };
+  const err = k => say(T[k] || T.fail);
+  const ref = /^[a-z0-9]{8}$/.test(q.get('ref') || '') ? q.get('ref') : null; if (ref) { store.set('pensa-ref', ref); say(T.invited); }
+  const mine = d => {
+    form.hidden = true; $('#mine').hidden = false; roll($('#mplace'), d.place, num); $('#mfriends').textContent = `${T.friends} ${d.friends}`;
+    const link = d.link || location.origin + location.pathname + '?ref=' + d.code, u = encodeURIComponent(link), s = encodeURIComponent(T.share); $('#mlink').value = link;
+    $('#mshare').innerHTML = [['WhatsApp', `https://wa.me/?text=${s}%20${u}`], ['Telegram', `https://t.me/share/url?url=${u}&text=${s}`], ['X', `https://x.com/intent/post?url=${u}&text=${s}`], ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${u}`]].map(([n, h]) => `<a href="${h}" target="_blank" rel="noopener">${n}</a>`).join('');
+  };
+  $('#mcopy').addEventListener('click', async () => { const i = $('#mlink'); i.select(); try { await navigator.clipboard.writeText(i.value); } catch { document.execCommand('copy'); } say(T.copied); });
+  const body = o => { const f = new FormData(); for (const k in o) f.append(k, o[k]); f.append('lang', lang); return f; };
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); const m = $('#wmail');
+    if (!m.value || !m.checkValidity()) { err('badMail'); m.focus(); return; }
+    if (!$('#wok').checked) { err('noOk'); $('#wok').focus(); return; }
+    if (preview) { mine({place: 248, friends: 0, link: 'https://example.com/?ref=ab12cd34'}); return say(T.demoWait); }
+    const b = form.querySelector('.btn'); b.disabled = true;
+    try { await post(api, body({do: 'join', email: m.value, website: form.website.value, ref: store.get('pensa-ref') || ''})); form.hidden = true; say(T.check); } catch (x) { err(x); }
+    b.disabled = false;
+  });
+  // Linki z e-maila: ?confirm=, ?me= i ?leave=. Zmiana dopiero po kliknięciu, bo programy pocztowe same otwierają linki.
+  const ask = (text, label, run) => { form.hidden = true; $('#mine').hidden = true; const box = document.createElement('span'), b = document.createElement('button'); box.className = 'ask'; b.className = 'btn ink'; b.textContent = label; b.type = 'button'; box.append(text, b); out.replaceChildren(box); b.addEventListener('click', async () => { b.disabled = true; try { await run(); } catch (x) { err(x); } }); };
+  const status = async t => { const d = await post(api, body({do: 'status', token: t})); mine(d); store.set('pensa-me', t); };
+  const c = q.get('confirm'), l = q.get('leave'), me = q.get('me') || store.get('pensa-me');
+  if (!preview) {
+    if (c || l || q.get('me')) history.replaceState(null, '', location.pathname + '#waitlist');
+    if (c) ask(T.confirmQ, T.confirmB, async () => { const d = await post(api, body({do: 'confirm', token: c})); store.set('pensa-me', d.token); mine(d); say(T.in); });
+    else if (l) ask(T.leaveQ, T.leaveB, async () => { await post(api, body({do: 'leave', token: l})); store.set('pensa-me', null); say(T.gone); });
+    else if (me) status(me).catch(x => { if (x === 'bad') store.set('pensa-me', null); });
+    if (c || l || q.get('me')) $('#waitlist').scrollIntoView();
+  }
+}
+
+if ($('#contact')) {
+  const f = $('#contact'), out = $('#cout');
+  f.addEventListener('submit', async e => {
+    e.preventDefault(); const say = k => { out.textContent = T[k] || T.fail; };
+    if (!$('#email').value || !$('#email').checkValidity()) { say('badMail'); $('#email').focus(); return; }
+    if (!$('#msg').value.trim()) { say('noMsg'); $('#msg').focus(); return; }
+    if (!$('#cok').checked) { say('noOk'); $('#cok').focus(); return; }
+    if (preview) return say('demo');
+    const d = new FormData(f); d.append('lang', lang);
+    try { await post(f.dataset.api, d); f.reset(); say('sent'); } catch (x) { say(x); }
+  });
+}
+}
