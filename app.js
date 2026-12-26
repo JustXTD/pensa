@@ -118,20 +118,6 @@ if ($('#shop')) {
   });
 }
 
-if ($('#cascade')) {
-  const P = [['Euro', 150, '#fff'], ['USDC', 220, '#cbb2ff'], ['Bitcoin', 180, '#19b9ff']]; let order = [0, 1, 2];
-  $('#falls').innerHTML = '<div class="fall"><p><b></b><span></span></p><div><i></i></div></div>'.repeat(3);
-  const draw = () => {
-    const want = +$('#amount').value, d = +$('#btc').value; let left = want;
-    $('#sum').textContent = eur(want); $('#btcv').textContent = (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + '%';
-    order.forEach((k, i) => { const [name, base, col] = P[k], has = k === 2 ? Math.round(base * (100 + d) / 100) : base, use = Math.min(left, has), el = $('#falls').children[i]; left -= use; el.querySelector('b').textContent = name; el.querySelector('span').textContent = use ? `${eur(use)} ${T.of} ${eur(has)}` : `${eur(has)}, ${T.left}`; const bar = el.querySelector('i'); bar.style.width = use / has * 100 + '%'; bar.style.background = col; });
-    $('#verdict').textContent = left ? `${T.short} ${eur(left)}` : T.covered; $('#verdict').classList.toggle('no', !!left);
-  };
-  $('#amount').addEventListener('input', draw); $('#btc').addEventListener('input', draw);
-  $('#order').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; order = b.dataset.o.split(',').map(Number); for (const x of $('#order').children) x.setAttribute('aria-pressed', x === b); draw(); });
-  draw();
-}
-
 // Podgląd (GitHub Pages albo własny komputer): formularze pokazują wynik, ale niczego nie wysyłają
 const preview = !location.hostname || /github\.io$|localhost|^127\./.test(location.hostname);
 const post = async (url, data) => { const r = await fetch(url, {method: 'POST', body: data}); let j = {}; try { j = await r.json(); } catch {} if (!r.ok) throw j.error || 'fail'; return j; };
