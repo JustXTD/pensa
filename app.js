@@ -21,8 +21,12 @@ const menu = $('#menu'), burger = $('#burger'), langBox = $('.lang');
 const setMenu = on => { menu.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
 burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
 menu.addEventListener('click', e => e.target.closest('a') && setMenu(false));
-addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); langBox.open = false; } });
-addEventListener('click', e => { if (!langBox.contains(e.target)) langBox.open = false; });
+const has = $('.has'), more = $('#more'), setMore = on => { has.classList.toggle('open', on); more.setAttribute('aria-expanded', on); };
+more.addEventListener('click', () => setMore(!has.classList.contains('open')));
+has.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') setMore(false); });
+has.addEventListener('focusout', e => { if (!has.contains(e.relatedTarget)) setMore(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); setMore(false); langBox.open = false; } });
+addEventListener('click', e => { if (!langBox.contains(e.target)) langBox.open = false; if (!has.contains(e.target)) setMore(false); });
 const still = $('#still'), setStill = on => { root.classList.toggle('still', on); still.textContent = T.motion[+on]; };
 setStill(store.get('pensa-still') === '1');
 still.addEventListener('click', () => { const on = !root.classList.contains('still'); setStill(on); store.set('pensa-still', on ? '1' : null); });
@@ -71,6 +75,17 @@ $$('.mo').forEach(v => {
   new IntersectionObserver(([e]) => { live = e.isIntersecting; if (live && !v.loop && v.ended) return; go(); }, {threshold: .3}).observe(v);
   still.addEventListener('click', go); narrow.addEventListener('change', go);
 });
+
+// Portfel: symulacja wymiany na zmyślonych kursach
+if ($('#swap')) {
+  const BTC = 60000, USD = 1.1, b = $$('#swap .seg button'), w = $('#worth'); let m = 0;
+  const f = (n, d) => new Intl.NumberFormat(loc, {maximumFractionDigits: d, minimumFractionDigits: d === 2 ? 2 : 0}).format(n);
+  const draw = () => { const v = +w.value, btc = f(v / BTC, 6) + NB + 'BTC', usd = f(v * USD, 2) + NB + 'USDC'; $('#worthv').textContent = eur(v); $('#give').textContent = m === 2 ? btc : eur(v); $('#get').textContent = m ? usd : btc; $('#rate').textContent = m === 1 ? '1' + NB + 'USDC = ' + (lang === 'en' ? '€' : '') + f(1 / USD, 4) + (lang === 'en' ? '' : NB + '€') : '1' + NB + 'BTC = ' + (m ? f(BTC * USD, 0) + NB + 'USDC' : eur(BTC)); };
+  b.forEach((e, n) => e.addEventListener('click', () => { m = n; b.forEach((x, k) => x.setAttribute('aria-pressed', k === n)); draw(); })); w.addEventListener('input', draw); draw();
+}
+
+// Lista z ilustracją: otwarta jest zawsze dokładnie jedna pozycja
+$$('.pick').forEach(p => { const o = [...p.querySelectorAll('.opt')], v = [...p.querySelectorAll('.view')]; o.forEach((e, n) => e.querySelector('button').addEventListener('click', () => { o.forEach((x, k) => { x.classList.toggle('on', k === n); x.querySelector('button').setAttribute('aria-expanded', k === n); v[k].classList.toggle('on', k === n); }); })); });
 
 // Pasek dostępne / zablokowane / wydane, wspólny dla karty i podróży
 const purse = (a, h, s) => { [['#pa', a], ['#ph', h], ['#ps', s]].forEach(([q, n]) => roll($(q), n)); ['a', 'h', 's'].forEach((c, i) => { const n = [a, h, s][i], el = $('.split .' + c); el.style.flex = `${n} 0 0`; el.style.display = n ? '' : 'none'; }); };
