@@ -65,6 +65,7 @@ $$('.mo').forEach(v => {
   const go = () => {
     if (!near || calm()) { v.pause(); v.classList.remove('on'); return; }
     const src = narrow.matches ? v.dataset.m : v.dataset.src;
+    if (!src) { v.classList.remove('on'); return; }
     if (v.getAttribute('src') !== src) { v.src = src; v.preload = 'auto'; v.load(); }
     if (live) v.play().catch(e => e.name === 'AbortError' || drop()); else v.pause();
   };
