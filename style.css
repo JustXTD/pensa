@@ -69,6 +69,9 @@ small{font-size:14.5px;line-height:1.45}
 .reel::after{content:"";position:absolute;inset:auto 0 0;height:clamp(150px,30%,300px);z-index:-1;background:linear-gradient(#0b071400,#0b0714b8)}
 .reel .wrap{display:flex;align-items:center;gap:14px 22px;padding-bottom:clamp(18px,3.2svh,36px)}.reel small{max-width:46em;margin-right:auto;color:#fff}
 .rnd{flex:none;width:52px;height:52px;padding:13px;border:0;border-radius:50%;background:#0b0714b3;color:#fff;cursor:pointer}.rnd:hover{background:var(--ink)}.rnd svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.rnd[aria-pressed=true] .off,.rnd[aria-pressed=false] .onn{display:none}.rnd[hidden]{display:none}.rnd+.rnd{margin-left:-10px}
+/* Wąskie okno na komputerze, tablet pionowo, telefon poziomo: przyciski i tekst prawny pod filmem, nie na nim */
+@media (max-width:600px) and (min-aspect-ratio:801/1000),(min-width:601px) and (max-width:1000px){.reel{--pod:100px;height:calc(min(62vw,max(46vw,100svh - 146px)) + var(--pod));min-height:0;max-height:none}.reel picture,.reel video{height:calc(100% - var(--pod))}.reel::after{display:none}.reel .wrap{height:var(--pod);padding-bottom:0;flex-wrap:nowrap;gap:16px}.reel .btn,.reel .rnd{flex:none}.reel small{font-size:12.5px;line-height:1.35;color:#d5cdea}}
+@media (max-width:560px) and (min-aspect-ratio:801/1000){.reel{--pod:122px}}
 @media (max-width:600px) and (max-aspect-ratio:4/5){.reel{--pod:88px;height:calc(100svh - 46px + var(--pod));min-height:calc(150vw + var(--pod));max-height:calc(195vw + var(--pod))}.reel picture,.reel video{height:calc(100% - var(--pod))}.reel::after{bottom:var(--pod);height:150px}.reel .wrap{flex-wrap:wrap;gap:18px 12px;padding-bottom:0}.reel .btn{flex:1;order:1}.reel .rnd{order:2;width:56px;height:56px}.rnd+.rnd{margin:0}.reel small{order:3;flex:0 0 100%;font-size:12.5px;line-height:1.35;height:var(--pod);padding-top:16px;color:#d5cdea}}
 
 /* Licencje */
