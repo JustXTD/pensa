@@ -31,11 +31,11 @@ still.addEventListener('click', () => { const on = !root.classList.contains('sti
 const film = $('#video');
 if (film) {
   const sound = $('#sound'), go = $('#roll'), tall = matchMedia('(max-width:600px) and (max-aspect-ratio:4/5)'), quiet = matchMedia('(prefers-reduced-motion:reduce)');
-  let seen = false, asked = null;
+  let seen = false, asked = null, av1 = false;
   const run = () => {
     const want = seen && (asked ?? !calm());
     if (!want) { film.pause(); return; }
-    const src = tall.matches ? film.dataset.m : film.dataset.src;
+    const src = (tall.matches ? film.dataset.m : film.dataset.src).replace('.mp4', av1 ? '-av1.mp4' : '.mp4');
     if (film.getAttribute('src') !== src) film.src = src;
     film.play().catch(e => { if (e.name !== 'NotAllowedError') return; if (film.muted) go.hidden = false; else { film.muted = true; film.play().catch(() => { go.hidden = false; }); } });
   };
@@ -47,8 +47,30 @@ if (film) {
   sound.addEventListener('click', () => { film.muted = !film.muted; if (!film.muted) asked = true; run(); });
   go.addEventListener('click', () => { asked = film.paused; run(); });
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; run(); }, {threshold: .2}).observe(film);
-  tall.addEventListener('change', run); quiet.addEventListener('change', mode); still.addEventListener('click', mode); mode();
+  tall.addEventListener('change', run); quiet.addEventListener('change', mode); still.addEventListener('click', mode);
+  // Ostrzejszy plik AV1 tylko tam, gdzie urządzenie odtwarza go sprzętowo; inaczej film mógłby się zacinać
+  const ask = navigator.mediaCapabilities?.decodingInfo({type: 'file', video: {contentType: 'video/mp4; codecs="av01.0.13M.10"', width: tall.matches ? 1080 : 2560, height: tall.matches ? 1920 : 1440, bitrate: 6e6, framerate: 60}});
+  Promise.race([ask, new Promise(r => setTimeout(r, 400))]).then(i => { av1 = !!(i?.supported && i.smooth && i.powerEfficient); }, () => {}).then(mode);
 }
+
+// Animacje 3D w sekcjach. Bez nich (albo gdy przeglądarka odmówi) zostaje zdjęcie
+$$('.mo').forEach(v => {
+  // zero = pierwsza klatka animacji, zakrywa gotowy kadr do chwili startu
+  const narrow = matchMedia('(max-width:480px)'), zero = v.parentNode.querySelector('.zero'); let near = false, live = false;
+  const drop = () => { v.classList.remove('on'); zero?.remove(); };
+  const go = () => {
+    if (!near || calm()) { v.pause(); v.classList.remove('on'); return; }
+    const src = narrow.matches ? v.dataset.m : v.dataset.src;
+    if (v.getAttribute('src') !== src) { v.src = src; v.preload = 'auto'; v.load(); }
+    if (live) v.play().catch(e => e.name === 'AbortError' || drop()); else v.pause();
+  };
+  v.addEventListener('playing', () => { v.classList.add('on'); setTimeout(() => zero?.remove(), 200); });
+  v.addEventListener('error', drop);
+  if (!v.loop) { v.addEventListener('loadeddata', () => { if (!near || calm()) return; if (live && !zero && v.dataset.from) v.currentTime = +v.dataset.from; v.classList.add('on'); }); v.addEventListener('ended', () => { if (v.dataset.from) { v.currentTime = +v.dataset.from; v.play().catch(drop); } else v.classList.remove('on'); }); }
+  new IntersectionObserver(([e]) => { near = e.isIntersecting; if (!near && !v.loop && v.src && v.currentTime) { v.currentTime = 0; } go(); if (near && !v.loop && v.readyState > 1 && !v.ended && !calm()) v.classList.add('on'); }, {rootMargin: '150% 0px'}).observe(v);
+  new IntersectionObserver(([e]) => { live = e.isIntersecting; if (live && !v.loop && v.ended) return; go(); }, {threshold: .3}).observe(v);
+  still.addEventListener('click', go); narrow.addEventListener('change', go);
+});
 
 // Pasek dostępne / zablokowane / wydane, wspólny dla karty i podróży
 const purse = (a, h, s) => { [['#pa', a], ['#ph', h], ['#ps', s]].forEach(([q, n]) => roll($(q), n)); ['a', 'h', 's'].forEach((c, i) => { const n = [a, h, s][i], el = $('.split .' + c); el.style.flex = `${n} 0 0`; el.style.display = n ? '' : 'none'; }); };
