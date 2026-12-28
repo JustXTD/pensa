@@ -1,0 +1,12 @@
+<!DOCTYPE html><meta charset=utf-8><style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas><script>
+// Pętla 6,4 s: dwie karty obracają się na zmianę o pełne 360°, a w przerwach lekko unoszą się w powietrzu
+const tall=location.hash==='#tall',W=tall?1080:1920,H=tall?2160:1080,L=6.4,c=document.getElementById('c'),x=c.getContext('2d'),D=devicePixelRatio;c.width=W*D;c.height=H*D;c.style.width=W+'px';x.imageSmoothingQuality='high';
+const load=u=>new Promise((r,j)=>{const m=new Image();m.onload=()=>r(m);m.onerror=()=>j(u);m.src=u}),G='../3d/gotowe/';let bg,S={};
+const P=tall?{g:[606,1245,.87,.03],n:[486,1690,.89,-.015]}:{g:[1345,700,.84,0],n:[590,785,.88,0]};
+window.ready=(async()=>{bg=await load(G+(tall?'tlo_m.png':'tlo.png'));for(const k of 'gn')S[k]=await Promise.all(Array.from({length:96},(_,i)=>load(`${G}karta_${k}/${String(i).padStart(3,'0')}.png`)));return true})();
+window.render=t=>{x.setTransform(D,0,0,D,0,0);x.globalAlpha=1;const s=Math.max(W/bg.width,H/bg.height);x.drawImage(bg,W/2-bg.width*s/2,H-bg.height*s,bg.width*s,bg.height*s);
+ for(const [k,a,ph] of [['g',.5,0],['n',2.75,2.1]]){const [X,Y,z,r]=P[k],u=(((t-a)%L)+L)%L,f=Math.floor(u*30+1e-6),m=S[k][f<96?f:0],w=t/L*Math.PI*2,y=Y+Math.sin(w+ph)*(tall?16:13),q=u<3.2?Math.sin(u/3.2*Math.PI):0,Z=z*(1+.05*q);
+  // poświata i cień pod kartą
+  const R=(tall?620:560)*(1+.25*q),g=x.createRadialGradient(X,y,0,X,y,R);g.addColorStop(0,k==='g'?`rgba(120,70,255,${.30+.25*q})`:`rgba(60,40,200,${.18+.22*q})`);g.addColorStop(1,'rgba(40,20,160,0)');x.globalCompositeOperation='lighter';x.fillStyle=g;x.fillRect(X-R,y-R,R*2,R*2);x.globalCompositeOperation='source-over';
+  x.save();x.translate(X,y);x.rotate(r+Math.sin(w+ph+1)*.012);if(k==='n'){x.shadowColor='rgba(3,0,20,.65)';x.shadowBlur=90*D;x.shadowOffsetY=36*D}x.drawImage(m,-700*Z,-480*Z,1400*Z,960*Z);x.restore()}};
+</script>
