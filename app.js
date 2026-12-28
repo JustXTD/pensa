@@ -85,6 +85,36 @@ if ($('#swap')) {
   b.forEach((e, n) => e.addEventListener('click', () => { m = n; b.forEach((x, k) => x.setAttribute('aria-pressed', k === n)); draw(); })); w.addEventListener('input', draw); draw();
 }
 
+// Jeden dzień: ekran telefonu odpowiada opisowi, który jest na środku okna
+if ($('#day')) {
+  const beats = $$('.beat'), scr = $$('.scr'), plate = $('.plate'); $('#day').classList.add('run');
+  const pickBeat = n => { [beats, scr].forEach(l => l.forEach((e, k) => e.classList.toggle('on', k === n))); plate.dataset.n = n; };
+  let io; const watch = () => { io?.disconnect(); const top = matchMedia('(max-width:760px)').matches ? 72 : 48; io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && pickBeat(beats.indexOf(e.target))), {rootMargin: `-${top}% 0px -${99 - top}% 0px`}); beats.forEach(b => io.observe(b)); };
+  watch(); matchMedia('(max-width:760px)').addEventListener('change', watch);
+}
+
+// Podróż: samolot, bilety i suma idą za przewijaniem
+if ($('#trip')) {
+  const box = $('.route'), path = box.querySelector('.ink'), plane = $('.plane'), li = [...box.querySelectorAll('li')], len = path.getTotalLength(); let last = '';
+  const at = x => { let a = 0, b = len; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; path.getPointAtLength(m).x < x ? a = m : b = m; } return path.getPointAtLength(a); };
+  const step = () => {
+    const r = box.getBoundingClientRect(), wide = matchMedia('(min-width:1001px)').matches, p = calm() ? 1 : Math.max(0, Math.min(1, (innerHeight * .82 - r.top) / (innerHeight * .55)));
+    box.classList.add('run'); box.style.setProperty('--p', p);
+    if (wide) { const w = r.width / 1200, h = path.ownerSVGElement.clientHeight / 220, a = at(1200 * p), b = at(Math.min(1200, 1200 * p + 12)), c = at(Math.max(0, 1200 * p - 12)); plane.style.cssText = `left:${a.x * w}px;top:${a.y * h}px;rotate:${Math.atan2((b.y - c.y) * h, (b.x - c.x) * w)}rad`; }
+    let v = 0, h = 0; li.forEach((e, n) => { const on = wide ? p >= .125 + .25 * n - .01 : calm() || e.getBoundingClientRect().top < innerHeight * .8; e.classList.toggle('on', on); if (on) { v += +e.dataset.v * !+e.dataset.h; h += +e.dataset.v * +e.dataset.h; } });
+    if (last !== v + '-' + h) { last = v + '-' + h; roll($('#tsp'), v); roll($('#tho'), h); }
+  };
+  let due = 0; const ask = () => { due ||= requestAnimationFrame(() => { due = 0; step(); }); };
+  $('#tsp').dataset.n = $('#tho').dataset.n = 0; step(); addEventListener('scroll', ask, {passive: true}); addEventListener('resize', ask); still.addEventListener('click', ask);
+}
+
+// Karty lekko odchylają się za myszką
+if (matchMedia('(hover:hover) and (pointer:fine)').matches) $$('.trio article,.lic li,.tile,.stairs li').forEach(e => {
+  e.classList.add('lean');
+  e.addEventListener('pointermove', m => { if (calm()) return; const r = e.getBoundingClientRect(), x = (m.clientX - r.left) / r.width - .5, y = (m.clientY - r.top) / r.height - .5; e.style.rotate = `${(-y).toFixed(3)} ${x.toFixed(3)} 0 ${(Math.hypot(x, y) * 11).toFixed(2)}deg`; });
+  e.addEventListener('pointerleave', () => { e.style.rotate = ''; });
+});
+
 // Lista z ilustracją: otwarta jest zawsze dokładnie jedna pozycja
 $$('.pick').forEach(p => { const o = [...p.querySelectorAll('.opt')], v = [...p.querySelectorAll('.view')]; o.forEach((e, n) => e.querySelector('button').addEventListener('click', () => { o.forEach((x, k) => { x.classList.toggle('on', k === n); x.querySelector('button').setAttribute('aria-expanded', k === n); v[k].classList.toggle('on', k === n); }); })); });
 
