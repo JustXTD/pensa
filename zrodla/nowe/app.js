@@ -108,6 +108,33 @@ if ($('#trip')) {
   $('#tsp').dataset.n = $('#tho').dataset.n = 0; step(); addEventListener('scroll', ask, {passive: true}); addEventListener('resize', ask); still.addEventListener('click', ask);
 }
 
+// Kalkulator podróży: słupek na każdy dzień, od rezerwacji do powrotu
+if ($('#plan')) {
+  const k = [0, 1, 2, 3].map(n => $('#k' + n)), cols = $('#cols');
+  const draw = () => {
+    const [n, night, fly, dep] = k.map(e => +e.value), hotel = n * night, peak = fly + hotel + dep, top = .4 + .6 * (peak / 4400) ** .6;
+    k.forEach((e, i) => { $('#kv' + i).textContent = i ? eur(+e.value) : e.value; e.style.setProperty('--f', (e.value - e.min) / (e.max - e.min)); });
+    while (cols.children.length < n + 3) cols.insertAdjacentHTML('beforeend', '<div class="new"><i class="h"></i><i class="w"></i><i class="s"></i></div>'); while (cols.children.length > n + 3) cols.lastChild.remove();
+    [...cols.children].forEach((c, d) => { const out = d > n, end = d === n + 2, v = [d && !end ? dep : 0, out ? 0 : hotel, fly + (out ? hotel : 0)]; c.style.setProperty('--d', d); v.forEach((x, j) => { c.children[j].style.height = x / (peak || 1) * top * 100 + '%'; }); });
+    roll($('#kneed'), peak); roll($('#kspent'), fly + hotel); roll($('#kback'), dep);
+  };
+  k.forEach(e => e.addEventListener('input', draw)); draw();
+  cols.classList.add('wait'); new IntersectionObserver(([e], o) => { if (e.isIntersecting) { cols.classList.remove('wait'); o.disconnect(); } }, {threshold: .35}).observe(cols);
+}
+
+// Przykładowa zbiórka: kafelek to jedna wpłata, komplet kafelków odsłania cały obraz
+if ($('#fund')) {
+  const box = $('#fund'), tiles = $$('.tiles i').sort((x, y) => x.dataset.n - y.dataset.n), put = $('#fput'), end = $('#fend'), again = $('#fnew'), START = 28; let got = START, mine = 0, over = false, timers = [];
+  const show = (m = 0) => { tiles.forEach((e, n) => e.classList.toggle('on', n < got)); $('#fbar').style.setProperty('--p', got / tiles.length); roll($('#fgot'), got * 250); roll($('#fmine'), mine * 250); if ($('#ftell').textContent !== box.dataset['m' + m]) $('#ftell').textContent = box.dataset['m' + m]; box.classList.toggle('won', m === 1); };
+  const close = m => { over = true; timers.forEach(clearTimeout); timers = []; put.hidden = end.hidden = true; again.hidden = false; show(m); };
+  const add = own => { if (over || got >= tiles.length) return; tiles[got].classList.toggle('me', own); got++; mine += own; got === tiles.length ? close(1) : show(); };
+  put.addEventListener('click', () => { add(true); [260, 480, 700].forEach(ms => timers.push(setTimeout(() => add(false), calm() ? 0 : ms))); });
+  end.addEventListener('click', () => { got = 0; mine = 0; close(2); again.focus(); });
+  again.addEventListener('click', () => { got = START; mine = 0; over = false; tiles.forEach(e => e.classList.remove('me')); put.hidden = end.hidden = false; again.hidden = true; show(); put.focus(); });
+  $('#fgot').dataset.n = START * 250; $('#fmine').dataset.n = 0;
+  if (!calm()) { got = 0; $('#fgot').dataset.n = 0; tiles.forEach(e => e.classList.remove('on')); new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); if (!over && !got) { got = START; show(); } }, {threshold: .2}).observe(box); }
+}
+
 // Karty lekko odchylają się za myszką
 if (matchMedia('(hover:hover) and (pointer:fine)').matches) $$('.trio article,.lic li,.tile,.stairs li').forEach(e => {
   e.classList.add('lean');

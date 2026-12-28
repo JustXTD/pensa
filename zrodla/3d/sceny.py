@@ -217,3 +217,40 @@ if name=='razem':
         for o,l,r,s0,f,h in O: o.location=(X+l[0]*u,l[1],Z+l[2]*u+h*math.sin(a+f)); o.rotation_euler=[math.radians(v) for v in (r[0]+3*math.sin(a+f+1),r[1]+4*math.sin(a+f+2),r[2]+(7*math.sin(a+f) if o is not m else 34*math.sin(a+f)))]
     if AN: finish(pose,N)
     else: pose(0); out(dst+'/'+NAME+'.png')
+# Wycięte elementy na stronę o ubezpieczeniach: parasol i walizka osobno, żeby można je było ruszać w CSS
+if name=='parasol':
+    R(1600,1500,transparent=True,world=(.35,.28,.62),ws=.75); rig(); e=empty((0,0,0),(-7,9,12))
+    n,S,H,Q=8,24,2.5,5.4; ms=[]
+    for a,b in (('#5b1cf0','#e14dff'),('#2a49ff','#19b9ff')): ms.append(ramp(mat('pl'+a,rough=.32,coat=.5),[(0,b),(1,a)],2,-.6,H))
+    vs=[];fs=[];mi=[]; N=n*S; K=26
+    for j in range(K+1):
+        r=j/K
+        for i in range(N):
+            a=2*math.pi*i/N; u=(i%S)/S; s=math.sin(math.pi*u); rr=Q*r*(1-.075*s*r**1.5); z=H*(1-r**2.15)-.0*s+.30*s*r**3-.12*s*math.sin(math.pi*r)
+            vs.append((rr*math.cos(a),rr*math.sin(a),z))
+    for j in range(K):
+        for i in range(N): q=(i+1)%N; fs.append((j*N+i,(j+1)*N+i,(j+1)*N+q,j*N+q)); mi.append((i//S)%2)
+    me=bpy.data.meshes.new('cz'); me.from_pydata(vs,[],fs); o=bpy.data.objects.new('cz',me); bpy.context.collection.objects.link(o); [me.materials.append(m) for m in ms]
+    for p,m in zip(me.polygons,mi): p.material_index=m; p.use_smooth=True
+    so=o.modifiers.new('s','SOLIDIFY'); so.thickness=.05; o.parent=e
+    al=mat('al','#e9e4ff',metal=1,rough=.16); dk=mat('dk','#cbb2ff',rough=.25,coat=1)
+    def tube(ps,r,m,t='BEZIER'):
+        c=bpy.data.curves.new('t','CURVE'); c.dimensions='3D'; c.bevel_depth=r; c.bevel_resolution=8; c.use_fill_caps=True; s=c.splines.new('POLY'); s.points.add(len(ps)-1)
+        for b,p in zip(s.points,ps): b.co=(*p,1)
+        t=bpy.data.objects.new('t',c); bpy.context.collection.objects.link(t); c.materials.append(m); t.parent=e; s.use_smooth=True
+    for i in range(n):
+        a=2*math.pi*i/n; f=lambda r:(Q*r*math.cos(a),Q*r*math.sin(a),H*(1-r**2.15)-.06)
+        tube([f(x/20) for x in range(21)],.035,al); tube([(.12*math.cos(a),.12*math.sin(a),-.7),f(.5)],.03,al); b=cyl(.075,.34,(f(1)[0]*1.015,f(1)[1]*1.015,f(1)[2]),al,(0,math.pi/2,a),.03,e)
+    cyl(.1,9.2,(0,0,-2.0),al,(0,0,0),.02,e); cyl(.17,.5,(0,0,-.75),dk,(0,0,0),.05,e); cyl(.13,.75,(0,0,H+.3),dk,(0,0,0),.06,e)
+    tube([(0,0,-5.6),(0,0,-6.9)]+[(.85-.85*math.cos(x*math.pi/16),0,-6.9-.85*math.sin(x*math.pi/16)) for x in range(1,17)]+[(1.7,0,-6.6)],.24,dk)
+    cam((0,-34,-2.4),(0,0,-2.2),72); out(dst+'/parasol.png')
+if name=='bagaz':
+    R(1100,1500,transparent=True,world=(.5,.42,.8),ws=.7); rig(); e=empty((0,0,0),(0,0,24)); sh=mat('shell','#c4a4ff',rough=.24,coat=1); dk=mat('dk','#150a3c',rough=.35); al=mat('al','#dcd6f5',metal=1,rough=.18); Z=4.35
+    box((5.2,2.7,7.2),(0,0,Z),sh,.62,10,e); box((5.24,.16,7.24),(0,0,Z),dk,.07,6,e)
+    for i in range(7):
+        for y in (-1.36,1.36): box((.3,.14,6.0),(-1.95+.65*i,y,Z),sh,.069,6,e)
+    for x in (-2,2):
+        for y in (-.85,.85): cyl(.36,.34,(x,y,.36),dk,(0,math.pi/2,.2),.08,e); box((.5,.62,.36),(x,y,.78),dk,.12,5,e)
+    for x in (-1.0,1.0): cyl(.11,3.2,(x,.55,Z+4.9),al,(0,0,0),.02,e)
+    box((2.75,.42,.42),(0,.55,Z+6.45),dk,.18,8,e); box((1.9,.4,.22),(0,-.35,Z+3.92),dk,.1,6,e); box((.24,.44,1.5),(2.66,0,Z),dk,.1,6,e)
+    cam((0,-36,6.6),(0,0,5.4),62); out(dst+'/bagaz.png')
