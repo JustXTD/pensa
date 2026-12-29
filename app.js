@@ -153,7 +153,7 @@ const core = (cv, shell) => {
     raf = 0; const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now;
     if (calm()) { o.to.forEach((v, i) => { now3[i] = v; vel[i] = 0; }); dim = o.dim; e = 0; }
     else {
-      for (let n = 0; n < 4; n++) o.to.forEach((v, i) => { vel[i] += ((v - now3[i]) * 95 - vel[i] * 14.5) * dt / 4; now3[i] += vel[i] * dt / 4; });
+      for (let n = 0; n < 4; n++) o.to.forEach((v, i) => { vel[i] += ((v - now3[i]) * 46 - vel[i] * 10.5) * dt / 4; now3[i] += vel[i] * dt / 4; });
       e += (o.e - e) * Math.min(1, dt * 4); dim += (o.dim - dim) * Math.min(1, dt * 6); phase += dt * (.5 + 2.1 * e); m.forEach((v, i) => { m[i] += (aim[i] - v) * Math.min(1, dt * 3); });
     }
     const W = cv.clientWidth, H = cv.clientHeight, q = Math.min(Math.min(devicePixelRatio, 2), Math.sqrt(1300000 / (W * H))) * k, w = Math.round(W * q), h = Math.round(H * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -194,21 +194,21 @@ $$('.mind').forEach(box => {
     end.querySelectorAll('[data-all]').forEach(x => { x.textContent = cash(all); }); end.querySelectorAll('[data-left]').forEach(x => { x.textContent = cash(x.dataset.left - all); });
   };
   const mark = (n, v) => { const b = [...flows[at].faces[n].querySelectorAll('.answ button')]; b.forEach((x, k) => x.classList.toggle('hit', k === v)); };
-  const next = async (n, v, me) => { flows[at].sel[n - 1] = v; mark(n, v); orb.e = .55; await wait(calm() ? 0 : 480); if (me !== id) return false; fill(); show(n + 1); orb.e = .1; return true; };
+  const next = async (n, v, me, slow) => { flows[at].sel[n - 1] = v; mark(n, v); orb.e = .55; await wait(calm() ? 0 : slow ? 1100 : 480); if (me !== id) return false; fill(); show(n + 1); orb.e = .1; return true; };
   const run = async (n, from = 0) => {
     const me = ++id, f = flows[n], ok = () => me === id; at = n; asks.forEach((x, k) => x.setAttribute('aria-pressed', k === n));
     f.sel = []; f.faces.slice(1, -1).forEach(x => x.querySelectorAll('.hit').forEach(y => y.classList.remove('hit'))); fill();
     const text = f.faces[0].textContent; f.faces[0].classList.remove('fly'); type.classList.remove('busy', 'send');
     if (calm()) { line.textContent = text; show(1); return; }
     if (!from) {
-      show(0); orb.e = .15; line.textContent = ''; type.classList.add('busy'); await wait(700); if (!ok()) return;
-      for (let i = 1; i <= text.length; i++) { line.textContent = text.slice(0, i); await wait(42); if (!ok()) return; }
-      await wait(420); if (!ok()) return; type.classList.add('send'); await wait(260); if (!ok()) return;
-      line.textContent = ''; type.classList.remove('busy', 'send'); f.faces[0].classList.add('fly'); await wait(720); if (!ok()) return; orb.e = 1; await wait(1000); if (!ok()) return;
+      show(0); orb.e = .15; line.textContent = ''; type.classList.add('busy'); await wait(1000); if (!ok()) return;
+      for (let i = 1; i <= text.length; i++) { line.textContent = text.slice(0, i); await wait(78); if (!ok()) return; }
+      await wait(900); if (!ok()) return; type.classList.add('send'); await wait(320); if (!ok()) return;
+      line.textContent = ''; type.classList.remove('busy', 'send'); f.faces[0].classList.add('fly'); await wait(1150); if (!ok()) return; orb.e = 1; await wait(1500); if (!ok()) return;
     }
     show(1); orb.e = .1;
-    for (let i = 1; i < f.faces.length - 1; i++) { await hold(i === 1 ? 2100 : 1750); if (!ok() || !self) return; if (!await next(i, f.auto[i - 1], me)) return; }
-    await hold(6000); if (!ok() || !self || !seen) return; run((n + 1) % flows.length);
+    for (let i = 1; i < f.faces.length - 1; i++) { await hold(i === 1 ? 4600 : 4000); if (!ok() || !self) return; if (!await next(i, f.auto[i - 1], me, true)) return; }
+    await hold(10000); if (!ok() || !self || !seen) return; run((n + 1) % flows.length);
   };
   flows.forEach((f, n) => {
     f.faces.slice(1, -1).forEach((x, i) => x.querySelectorAll('.answ button').forEach((b, v) => b.addEventListener('click', async () => { self = false; if (await next(i + 1, v, ++id)) f.faces[i + 2].querySelector('h3').focus({preventScroll: true}); })));
