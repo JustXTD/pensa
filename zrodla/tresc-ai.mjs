@@ -110,6 +110,7 @@ export const A = {
   ve_3a1: ['Usually within seconds', 'Zwykle w kilka sekund', 'Parasti dažu sekunžu laikā'],
   ve_3a2: ['Usually the next working day', 'Zwykle następnego dnia roboczego', 'Parasti nākamajā darba dienā'],
   ve_3s: ['Amount', 'Kwota', 'Summa'],
+  ve_w: ['Write to Pensa AI', 'Napisz do Pensa AI', 'Raksti Pensa AI'],
   ve_n: ['Nothing happens until you confirm.', 'Nic się nie stanie, dopóki nie potwierdzisz.', 'Nekas nenotiks, kamēr neapstiprināsi.'],
   ve_r: ['Change the answers', 'Zmień odpowiedzi', 'Mainīt atbildes']
 };

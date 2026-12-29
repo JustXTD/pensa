@@ -171,7 +171,7 @@ const core = (cv, shell) => {
   return o;
 };
 $$('.mind').forEach(box => {
-  const field = box.querySelector('.field'), orb = core(box.querySelector('.core'), box.querySelector('.shell')), asks = [...box.querySelectorAll('.asks button')];
+  const field = box.querySelector('.field'), orb = core(box.querySelector('.core'), box.querySelector('.shell')), asks = [...box.querySelectorAll('.asks button')], type = box.querySelector('.type'), line = type.querySelector('p');
   const flows = [...box.querySelectorAll('.talkflow')].map(f => ({el: f, faces: [...f.children], auto: f.dataset.auto.split(',').map(Number), sel: []}));
   let at = 0, face = 0, self = true, seen = false, hover = false, id = 0;
   const cash = n => box.dataset.eur.replace('0', n), wait = ms => new Promise(r => setTimeout(r, ms));
@@ -180,7 +180,7 @@ $$('.mind').forEach(box => {
   const size = () => {
     const el = flows[at].faces[face]; if (el.offsetHeight + 14 > field.clientHeight) field.style.height = el.offsetHeight + 14 + 'px';
     const r = Math.min(field.clientHeight * .43, field.clientWidth * .46); orb.r = r;
-    if (!face) orb.set(r * 2, r * 2, r, box.classList.contains('asked') ? .8 : 0); else orb.set(el.offsetWidth, el.offsetHeight, matchMedia('(max-width:760px)').matches ? 34 : 48, 1);
+    if (!face) orb.set(r * 2, r * 2, r, 0); else orb.set(el.offsetWidth, el.offsetHeight, matchMedia('(max-width:760px)').matches ? 34 : 48, 1);
   };
   // Pole ma od razu wysokość najwyższej planszy, żeby strona nie skakała
   const fit = () => { field.style.height = ''; const need = Math.max(...flows.flatMap(f => f.faces.map(x => x.offsetHeight))) + 14; if (need > field.clientHeight) field.style.height = need + 'px'; size(); };
@@ -198,10 +198,13 @@ $$('.mind').forEach(box => {
   const run = async (n, from = 0) => {
     const me = ++id, f = flows[n], ok = () => me === id; at = n; asks.forEach((x, k) => x.setAttribute('aria-pressed', k === n));
     f.sel = []; f.faces.slice(1, -1).forEach(x => x.querySelectorAll('.hit').forEach(y => y.classList.remove('hit'))); fill();
-    if (calm()) { show(1); return; }
+    const text = f.faces[0].textContent; f.faces[0].classList.remove('fly'); type.classList.remove('busy', 'send');
+    if (calm()) { line.textContent = text; show(1); return; }
     if (!from) {
-      box.classList.remove('asked'); show(0); orb.e = .3; await wait(650); if (!ok()) return;
-      box.classList.add('asked'); size(); await wait(2100); if (!ok()) return; orb.e = 1; await wait(850); if (!ok()) return;
+      show(0); orb.e = .15; line.textContent = ''; type.classList.add('busy'); await wait(700); if (!ok()) return;
+      for (let i = 1; i <= text.length; i++) { line.textContent = text.slice(0, i); await wait(42); if (!ok()) return; }
+      await wait(420); if (!ok()) return; type.classList.add('send'); await wait(260); if (!ok()) return;
+      line.textContent = ''; type.classList.remove('busy', 'send'); f.faces[0].classList.add('fly'); await wait(720); if (!ok()) return; orb.e = 1; await wait(1000); if (!ok()) return;
     }
     show(1); orb.e = .1;
     for (let i = 1; i < f.faces.length - 1; i++) { await hold(i === 1 ? 2100 : 1750); if (!ok() || !self) return; if (!await next(i, f.auto[i - 1], me)) return; }
@@ -211,7 +214,7 @@ $$('.mind').forEach(box => {
     f.faces.slice(1, -1).forEach((x, i) => x.querySelectorAll('.answ button').forEach((b, v) => b.addEventListener('click', async () => { self = false; if (await next(i + 1, v, ++id)) f.faces[i + 2].querySelector('h3').focus({preventScroll: true}); })));
     f.el.querySelector('.redo').addEventListener('click', () => { self = false; run(n, 1); f.faces[1].querySelector('h3').focus({preventScroll: true}); });
   });
-  asks.forEach((x, n) => x.addEventListener('click', () => { self = true; run(n); }));
+  asks.forEach((x, n) => x.addEventListener('click', () => { self = true; run(n); type.focus({preventScroll: true}); }));
   field.addEventListener('pointerover', e => { hover = e.pointerType === 'mouse' && !!e.target.closest('.face:not(.puts)'); }); field.addEventListener('pointerleave', () => { hover = false; });
   let w = 0; new ResizeObserver(() => { if (w !== field.clientWidth) { w = field.clientWidth; fit(); } }).observe(field); document.fonts?.ready.then(fit);
   flows.forEach(f => fill(f)); if (calm()) show(1); else show(0);
