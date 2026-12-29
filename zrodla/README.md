@@ -3,11 +3,11 @@
 Z tego folderu powstaje strona, która leży piętro wyżej.
 
 ## Zmiana tekstów
-Teksty w trzech językach są w `tresc.mjs`, `tresc-wiecej.mjs` i `tresc-nowe.mjs`, w kolejności: angielski, polski, łotewski. Po zmianie uruchom (potrzebny Node.js 18 lub nowszy):
+Teksty w trzech językach są w `tresc.mjs`, `tresc-wiecej.mjs`, `tresc-nowe.mjs` i `tresc-ai.mjs`, w kolejności: angielski, polski, łotewski. Po zmianie uruchom (potrzebny Node.js 18 lub nowszy):
 
     node build.mjs
 
-Powstaną od nowa wszystkie 45 podstron. Nie poprawiaj plików HTML ręcznie, bo następne uruchomienie je nadpisze.
+Powstaną od nowa wszystkie 48 podstron. Nie poprawiaj plików HTML ręcznie, bo następne uruchomienie je nadpisze.
 
 ## Co gdzie jest
 - `build.mjs`: układ podstron i menu. Po wpisaniu domeny w `SITE` powstaną też mapa strony i oznaczenia języków dla Google.

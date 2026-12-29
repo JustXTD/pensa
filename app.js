@@ -86,12 +86,12 @@ if ($('#swap')) {
 }
 
 // Jeden dzień: ekran telefonu odpowiada opisowi, który jest na środku okna
-if ($('#day')) {
-  const beats = $$('.beat'), scr = $$('.scr'), plate = $('.plate'); $('#day').classList.add('run');
+$$('.day').forEach(day => {
+  const beats = [...day.querySelectorAll('.beat')], scr = [...day.querySelectorAll('.scr,.pane')], plate = day.querySelector('.plate'); day.classList.add('run');
   const pickBeat = n => { [beats, scr].forEach(l => l.forEach((e, k) => e.classList.toggle('on', k === n))); plate.dataset.n = n; };
   let io; const watch = () => { io?.disconnect(); const top = matchMedia('(max-width:760px)').matches ? 72 : 48; io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && pickBeat(beats.indexOf(e.target))), {rootMargin: `-${top}% 0px -${99 - top}% 0px`}); beats.forEach(b => io.observe(b)); };
   watch(); matchMedia('(max-width:760px)').addEventListener('change', watch);
-}
+});
 
 // Podróż: samolot, bilety i suma idą za przewijaniem
 if ($('#trip')) {
@@ -133,6 +133,70 @@ if ($('#fund')) {
   again.addEventListener('click', () => { got = START; mine = 0; over = false; tiles.forEach(e => e.classList.remove('me')); put.hidden = end.hidden = false; again.hidden = true; show(); put.focus(); });
   $('#fgot').dataset.n = START * 250; $('#fmine').dataset.n = 0;
   if (!calm()) { got = 0; $('#fgot').dataset.n = 0; tiles.forEach(e => e.classList.remove('on')); new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); if (!over && !got) { got = START; show(); } }, {threshold: .2}).observe(box); }
+}
+
+// Kula Pensa AI: rysowana na żywo na karcie graficznej. Bez WebGL albo na słabym sprzęcie zostaje obrazek
+const ORB = `precision highp float;uniform vec2 s;uniform float t,e;uniform vec2 m;vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453)*2.-1.;}float n3(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+1.),f-1.),u.x),u.y),u.z);}void main(){vec2 p=(gl_FragCoord.xy*2.-s)/min(s.x,s.y);float r=length(p);vec2 d=p/max(r,.001);float w=n3(vec3(d*1.15,t*.55))*(.028+.05*e)+n3(vec3(d*2.2,t*.9+4.))*(.004+.026*e);float R=.66+w;float q=r/R;float px=2.5/min(s.x,s.y);float a=1.-smoothstep(R-px,R+px,r);vec3 c=vec3(0);if(a>0.){float z=sqrt(max(0.,1.-q*q));vec3 n=normalize(vec3(p/R,z+.0001));vec3 k=n;k.xy+=m*.35;vec3 g=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*k*.66+vec3(t*.05+5.3,t*.12+2.1,t*.09);vec3 v=vec3(n3(g+3.),n3(g+7.7),n3(g+13.1));vec3 y=vec3(n3(g+v*1.7+1.7),n3(g+v*1.7+9.2),0.);float f=dot(k,normalize(vec3(.35,.85,.3)))*.55+v.x*1.5+y.x*1.25,b=dot(k,normalize(vec3(-.8,.25,.4)))*.45+v.y*1.4+y.y*1.2;vec3 vio=vec3(.26,.07,.93),mag=vec3(.86,.27,1.),sky=vec3(.08,.66,1.),dp=vec3(.055,.02,.30),pk=vec3(1.,.70,1.);c=mix(dp,vio,smoothstep(-.62,.16,f));c=mix(c,mag,smoothstep(.02,.72,b)*.95);c=mix(c,sky,smoothstep(.0,.74,-b+.35*f)*.95);float fo=f*2.3+b*1.1+t*.10,u=fract(fo);float ss=smoothstep(0.,.62,u)*(1.-smoothstep(.90,1.,u));c*=.62+.58*ss;float ln=exp(-pow((u-.84)*9.,2.));c+=ln*mix(sky,pk,smoothstep(-.35,.35,b))*(.42+.4*e);c=mix(c,c*c*1.15,.18);float fr=pow(1.-z,2.6);c=mix(c,c*.55,smoothstep(.55,.95,q)*.55);c+=fr*mix(vec3(.45,.35,1.),vec3(.45,.9,1.),.5+.5*n.y)*1.15;vec3 l=normalize(vec3(-.45+m.x*.3,.62+m.y*.3,.65));float sp=pow(max(dot(reflect(-l,n),vec3(0,0,1)),0.),46.);c+=sp*.6;float sf=smoothstep(.62,.98,dot(n,normalize(vec3(-.42,.7,.52))));c+=sf*vec3(.5,.42,.75)*.30;float bl=smoothstep(.72,1.,dot(n,normalize(vec3(.55,-.72,.35))));c+=bl*sky*.55;c+=e*.06;}float o=max(0.,r-R);vec3 gc=mix(vec3(.36,.11,.94),mix(vec3(.88,.3,1.),vec3(.1,.72,1.),.5+.5*sin(atan(p.y,p.x)*1.+t*.4)),.45);float gl=exp(-o*5.2)*(.42+.28*e)*(1.-smoothstep(.72,1.,r))*(1.-a);c=min(c,1.);gl_FragColor=vec4(c*a+gc*gl,a+gl);}`;
+const core = cv => {
+  let gl, u, raf = 0, near = false, last = 0, phase = 2, e = 0, k = 1, slow = 0, frames = 0, dead = false; const m = [0, 0], aim = [0, 0], state = {e: 0};
+  const init = () => {
+    gl = cv.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power'}); if (!gl) return false;
+    const pr = gl.createProgram(); for (const [ty, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, ORB]]) { const sh = gl.createShader(ty); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh); }
+    gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
+    u = Object.fromEntries(['s', 't', 'e', 'm'].map(n => [n, gl.getUniformLocation(pr, n)])); return true;
+  };
+  const off = () => { dead = true; cancelAnimationFrame(raf); raf = 0; cv.classList.remove('on'); };
+  const draw = now => {
+    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || 0), gap = now - last; last = now;
+    if (!calm()) { e += (state.e - e) * Math.min(1, dt * 3.2); phase += dt * (.55 + 2.3 * e); m.forEach((v, i) => { m[i] += (aim[i] - v) * Math.min(1, dt * 3); }); }
+    const px = Math.round(Math.min(cv.clientWidth * Math.min(devicePixelRatio, 2), 1100) * k); if (cv.width !== px) cv.width = cv.height = px;
+    gl.viewport(0, 0, px, px); gl.uniform2f(u.s, px, px); gl.uniform1f(u.t, phase); gl.uniform1f(u.e, e); gl.uniform2f(u.m, ...m); gl.drawArrays(gl.TRIANGLES, 0, 3); cv.classList.add('on');
+    // Gdy klatki trwają za długo, najpierw maleje rozdzielczość, a w ostateczności zostaje obrazek
+    if (++frames > 10 && gap < 1000) { slow += gap > 45 ? 1 : -.5; if (slow < 0) slow = 0; if (slow > 24) { slow = 0; k *= .62; if (k < .3) return off(); } }
+    if (near && !calm()) raf = requestAnimationFrame(draw);
+  };
+  const go = () => { if (dead || raf || !near || document.hidden) return; if (!gl && !init()) return off(); last = performance.now(); frames = 0; raf = requestAnimationFrame(draw); };
+  new IntersectionObserver(([x]) => { near = x.isIntersecting; if (near) go(); else { cancelAnimationFrame(raf); raf = 0; } }, {rootMargin: '10% 0px'}).observe(cv);
+  cv.addEventListener('webglcontextlost', off); document.addEventListener('visibilitychange', go); still.addEventListener('click', go);
+  if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', p => { if (!near) return; const r = cv.getBoundingClientRect(); aim[0] = Math.max(-1, Math.min(1, (p.clientX - r.left - r.width / 2) / r.width)); aim[1] = Math.max(-1, Math.min(1, -(p.clientY - r.top - r.height / 2) / r.height)); }, {passive: true});
+  return state;
+};
+$$('.mind').forEach(box => {
+  const orb = core(box.querySelector('.core')), sets = [...box.querySelectorAll('.set')], b = [...box.querySelectorAll('.asks button')], line = box.querySelector('.prompt b'), words = b.map(x => x.textContent); let at = 0, auto = true, seen = false, id = 0;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const show = n => { box.classList.toggle('open', n >= 0); sets.forEach((s, k) => s.classList.toggle('on', k === n)); };
+  const run = async n => {
+    const me = ++id, ok = () => me === id; at = n; b.forEach((x, k) => x.setAttribute('aria-pressed', k === n));
+    if (calm()) { line.textContent = words[n]; show(n); return; }
+    show(-1); orb.e = .25; box.classList.add('typing');
+    for (let i = 0; i <= words[n].length; i++) { line.textContent = words[n].slice(0, i) || '\u00a0'; await wait(34); if (!ok()) return; }
+    box.classList.remove('typing'); orb.e = 1; await wait(1250); if (!ok()) return;
+    orb.e = .12; show(n); await wait(6200); if (!ok() || !auto || !seen) return; run((n + 1) % sets.length);
+  };
+  b.forEach((x, n) => x.addEventListener('click', () => { auto = false; run(n); }));
+  new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && auto) run(at); }, {threshold: .35}).observe(box.querySelector('.field'));
+  still.addEventListener('click', () => { if (seen) run(at); else { id++; line.textContent = words[at]; show(at); } });
+});
+
+// Pensa AI: przykładowa rozmowa z gotowych odpowiedzi i trzy trasy przelewu
+if ($('#ai')) {
+  const talk = $('#talk'), chips = $$('#ai .chips button'); let busy = 0;
+  const down = () => talk.scrollTo({top: talk.scrollHeight, behavior: calm() ? 'instant' : 'smooth'});
+  chips.forEach(b => b.addEventListener('click', () => {
+    const part = $(`#ai template[data-q="${b.dataset.q}"]`).content.cloneNode(true), [me, it] = part.children, id = ++busy, dots = document.createElement('div');
+    talk.querySelectorAll('.dots').forEach(e => { e.previousElementSibling?.remove(); e.remove(); }); while (talk.children.length > 6) talk.firstChild.remove();
+    dots.className = 'it dots'; dots.innerHTML = '<i></i><i></i><i></i>'; me.classList.add('new'); talk.append(me, dots); down();
+    setTimeout(() => { if (id !== busy) return; it.classList.add('new'); dots.replaceWith(it); down(); }, calm() ? 0 : 1100);
+  }));
+  talk.addEventListener('click', e => { const a = e.target.closest('.alt'), r = e.target.closest('[data-r]'); if (a) a.closest('.it').classList.toggle('cheap'); if (r) $$('.pickr .seg button')[r.dataset.r - 1].click(); });
+}
+if ($('#route')) {
+  const b = $$('.pickr .seg button'), cards = $$('.cards article'), ink = $$('.map .ink'), stops = $$('.map .stop'), cash = $('.map .cash'), to = $('.map .to'), TIME = [1000, 4200, 2600]; let at = 2, run = 0, seen = false;
+  const put = p => { const e = ink[at], q = e.getPointAtLength(e.getTotalLength() * p); cash.setAttribute('transform', `translate(${q.x} ${q.y})`); e.style.strokeDashoffset = 1 - p; stops.forEach(s => s.classList.toggle('on', at === 1 && q.x >= +s.getAttribute('cx') - 6)); to.classList.toggle('on', p === 1); };
+  const go = () => { const id = ++run; ink.forEach((e, n) => { e.classList.toggle('on', n === at); e.style.strokeDashoffset = 1; }); if (calm()) { put(1); return; } if (!seen) { put(0); return; } let t0 = 0; const f = t => { if (id !== run) return; t0 ||= t; const k = Math.min(1, (t - t0) / TIME[at]); put(k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); if (k < 1) requestAnimationFrame(f); else setTimeout(() => { if (id === run && seen) go(); }, 2200); }; requestAnimationFrame(f); };
+  b.forEach((e, n) => e.addEventListener('click', () => { at = n; b.forEach((x, k) => x.setAttribute('aria-pressed', k === n)); cards.forEach((x, k) => x.classList.toggle('on', k === n)); go(); }));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); else run++; }, {threshold: .3}).observe($('.map')); still.addEventListener('click', go); go();
 }
 
 // Karty lekko odchylają się za myszką
