@@ -40,15 +40,13 @@ export const T = {
   risk: ['Crypto-assets can lose value quickly, including all of it.', 'Kryptoaktywa mogą szybko stracić na wartości, także w całości.', 'Kriptoaktīvi var strauji zaudēt vērtību, arī visu.'],
   fi_snd: ['Sound', 'Dźwięk', 'Skaņa'],
 
-  li_h: ['Four licences planned in Latvia', 'Cztery licencje planowane na Łotwie', 'Latvijā plānotas četras licences'],
+  li_h: ['Three licences planned in Latvia', 'Trzy licencje planowane na Łotwie', 'Latvijā plānotas trīs licences'],
   li_p: ['Each financial service opens only after its own authorisation is granted. None has been granted yet.', 'Każda usługa finansowa ruszy dopiero po uzyskaniu własnego zezwolenia. Żadnego jeszcze nie mamy.', 'Katrs finanšu pakalpojums sāks darboties tikai pēc savas atļaujas saņemšanas. Pagaidām neviena nav piešķirta.'],
   li_s: ['Planned', 'Planowana', 'Plānota'],
   l1: ['Electronic money', 'Pieniądz elektroniczny', 'Elektroniskā nauda'],
   l1p: ['For the account, the card and payments.', 'Dla konta, karty i płatności.', 'Kontam, kartei un maksājumiem.'],
   l2: ['Crypto-asset services', 'Usługi kryptoaktywów', 'Kriptoaktīvu pakalpojumi'],
   l2p: ['For the crypto balance, under the EU’s MiCA rules.', 'Dla salda krypto, według unijnych przepisów MiCA.', 'Kripto atlikumam saskaņā ar ES MiCA noteikumiem.'],
-  l3: ['Insurance', 'Ubezpieczenia', 'Apdrošināšana'],
-  l3p: ['We will announce the scope once it is settled.', 'Zakres ogłosimy, gdy będzie ustalony.', 'Par apjomu paziņosim, kad tas būs noteikts.'],
   l4: ['Crowdfunding', 'Crowdfunding', 'Kolektīvā finansēšana'],
   l4p: ['Under the EU crowdfunding regulation. Details to follow.', 'Według unijnego rozporządzenia o crowdfundingu. Szczegóły podamy później.', 'Saskaņā ar ES kolektīvās finansēšanas regulu. Sīkāk paziņosim vēlāk.'],
   li_n: ['We plan to apply to Latvijas Banka, the financial supervisor in Latvia. Licence numbers will appear here once granted.', 'Wnioski planujemy złożyć do Latvijas Banka, łotewskiego nadzoru finansowego. Po uzyskaniu licencji podamy tu ich numery.', 'Pieteikumus plānojam iesniegt Latvijas Bankā. Pēc licenču saņemšanas šeit norādīsim to numurus.'],
@@ -80,7 +78,7 @@ export const T = {
   f1: ['Can I open an account yet?', 'Czy mogę już założyć konto?', 'Vai jau varu atvērt kontu?'],
   f1p: ['Not yet. Join the waitlist and we will write when the closed beta opens.', 'Jeszcze nie. Zapisz się na listę, a napiszemy, gdy ruszy zamknięta beta.', 'Vēl nē. Piesakies rindā, un mēs uzrakstīsim, kad sāksies slēgtā beta versija.'],
   f2: ['Is PensaPay a bank?', 'Czy PensaPay to bank?', 'Vai PensaPay ir banka?'],
-  f2p: ['No. We are preparing to apply for four authorisations in Latvia: electronic money, crypto-asset services, insurance and crowdfunding.', 'Nie. Przygotowujemy się do wystąpienia o cztery zezwolenia na Łotwie: na pieniądz elektroniczny, usługi kryptoaktywów, ubezpieczenia i crowdfunding.', 'Nē. Gatavojamies pieteikties četrām atļaujām Latvijā: elektroniskajai naudai, kriptoaktīvu pakalpojumiem, apdrošināšanai un kolektīvajai finansēšanai.'],
+  f2p: ['No. We are preparing to apply for three authorisations in Latvia: electronic money, crypto-asset services and crowdfunding.', 'Nie. Przygotowujemy się do wystąpienia o trzy zezwolenia na Łotwie: na pieniądz elektroniczny, usługi kryptoaktywów i crowdfunding.', 'Nē. Gatavojamies pieteikties trim atļaujām Latvijā: elektroniskajai naudai, kriptoaktīvu pakalpojumiem un kolektīvajai finansēšanai.'],
   f3: ['Do I need crypto to use the card?', 'Czy do karty potrzebuję krypto?', 'Vai kartes lietošanai vajag kripto?'],
   f3p: ['No. The account, card, travel and live shopping are designed to work in ordinary currencies. The crypto balance will be optional.', 'Nie. Konto, karta, podróże i zakupy na żywo mają działać w zwykłych walutach. Saldo krypto będzie dodatkiem.', 'Nē. Konts, karte, ceļojumi un pirkumi tiešraidē paredzēti parastām valūtām. Kripto atlikums būs pēc izvēles.'],
   f4: ['How much will it cost?', 'Ile to będzie kosztować?', 'Cik tas maksās?'],
@@ -88,7 +86,7 @@ export const T = {
   f5: ['How does the queue work?', 'Jak działa kolejka?', 'Kā darbojas rinda?'],
   f5p: ['You get a place when you confirm your email. Each friend who confirms through your link moves you up to 10 places forward. A place in the queue is not a promise of an account.', 'Miejsce dostajesz po potwierdzeniu e-maila. Każdy znajomy, który potwierdzi zapis z Twojego linku, przesuwa Cię o maksymalnie 10 miejsc. Miejsce w kolejce nie gwarantuje konta.', 'Vietu saņem pēc e-pasta apstiprināšanas. Katrs draugs, kurš apstiprina pieteikumu ar tavu saiti, pavirza tevi līdz 10 vietām. Vieta rindā negarantē kontu.'],
 
-  ft1: ['PensaPay is in preparation and does not currently provide payment, electronic money, crypto-asset, insurance or crowdfunding services. This website is for information only and is not an offer or investment advice. The features described are plans and may change.', 'PensaPay jest w przygotowaniu i nie świadczy obecnie usług płatniczych, pieniądza elektronicznego, kryptoaktywów, ubezpieczeń ani crowdfundingu. Strona ma charakter informacyjny i nie jest ofertą ani poradą inwestycyjną. Opisane funkcje to plany, które mogą się zmienić.', 'PensaPay ir sagatavošanā un pašlaik nesniedz maksājumu, elektroniskās naudas, kriptoaktīvu, apdrošināšanas vai kolektīvās finansēšanas pakalpojumus. Šī vietne ir informatīva un nav piedāvājums vai ieguldījumu konsultācija. Aprakstītās funkcijas ir plāni un var mainīties.'],
+  ft1: ['PensaPay is in preparation and does not currently provide payment, electronic money, crypto-asset or crowdfunding services. This website is for information only and is not an offer or investment advice. The features described are plans and may change.', 'PensaPay jest w przygotowaniu i nie świadczy obecnie usług płatniczych, pieniądza elektronicznego, kryptoaktywów ani crowdfundingu. Strona ma charakter informacyjny i nie jest ofertą ani poradą inwestycyjną. Opisane funkcje to plany, które mogą się zmienić.', 'PensaPay ir sagatavošanā un pašlaik nesniedz maksājumu, elektroniskās naudas, kriptoaktīvu vai kolektīvās finansēšanas pakalpojumus. Šī vietne ir informatīva un nav piedāvājums vai ieguldījumu konsultācija. Aprakstītās funkcijas ir plāni un var mainīties.'],
   ft2: ['Apple Pay, Google Pay and TikTok are trademarks of their respective owners. Their mention does not imply a partnership.', 'Apple Pay, Google Pay i TikTok to znaki towarowe ich właścicieli. Ich wymienienie nie oznacza współpracy.', 'Apple Pay, Google Pay un TikTok ir to īpašnieku preču zīmes. To pieminēšana nenozīmē sadarbību.'],
   ft_p: ['Product', 'Produkt', 'Produkts'],
   ft_c: ['PensaPay', 'PensaPay', 'PensaPay'],
@@ -136,8 +134,6 @@ export const T = {
   t3p: ['City tickets on your phone and rental deposits labelled as holds.', 'Bilety miejskie w telefonie, a kaucje za auto opisane jako blokady.', 'Pilsētas biļetes tālrunī, un auto drošības nauda atzīmēta kā rezervācija.'],
   tq1: ['Who provides the hotels and flights?', 'Kto dostarcza hotele i loty?', 'Kas nodrošina viesnīcas un lidojumus?'],
   tq1p: ['Travel suppliers we connect to the app. We are talking to partners now and will name them once contracts are signed.', 'Dostawcy turystyczni podłączeni do aplikacji. Szukamy teraz partnerów i podamy ich nazwy po podpisaniu umów.', 'Ceļojumu piegādātāji, kas pieslēgti lietotnei. Šobrīd meklējam partnerus un nosauksim tos pēc līgumu parakstīšanas.'],
-  tq2: ['Will there be travel insurance?', 'Czy będzie ubezpieczenie podróży?', 'Vai būs ceļojuma apdrošināšana?'],
-  tq2p: ['An insurance licence is in our plans. We will describe what it covers when the scope is settled.', 'Licencja ubezpieczeniowa jest w planach. Zakres opiszemy, gdy będzie ustalony.', 'Apdrošināšanas licence ir plānos. Aprakstīsim segumu, kad apjoms būs noteikts.'],
 
   // live
   t_live: ['PensaPay live shopping', 'Zakupy na żywo z PensaPay', 'PensaPay pirkumi tiešraidē'],

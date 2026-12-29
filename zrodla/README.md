@@ -7,7 +7,7 @@ Teksty w trzech językach są w `tresc.mjs`, `tresc-wiecej.mjs` i `tresc-nowe.mj
 
     node build.mjs
 
-Powstaną od nowa wszystkie 48 podstron. Nie poprawiaj plików HTML ręcznie, bo następne uruchomienie je nadpisze.
+Powstaną od nowa wszystkie 45 podstron. Nie poprawiaj plików HTML ręcznie, bo następne uruchomienie je nadpisze.
 
 ## Co gdzie jest
 - `build.mjs`: układ podstron i menu. Po wpisaniu domeny w `SITE` powstaną też mapa strony i oznaczenia języków dla Google.
