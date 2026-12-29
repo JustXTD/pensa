@@ -135,48 +135,88 @@ if ($('#fund')) {
   if (!calm()) { got = 0; $('#fgot').dataset.n = 0; tiles.forEach(e => e.classList.remove('on')); new IntersectionObserver(([e], o) => { if (!e.isIntersecting) return; o.disconnect(); if (!over && !got) { got = START; show(); } }, {threshold: .2}).observe(box); }
 }
 
-// Kula Pensa AI: rysowana na żywo na karcie graficznej. Bez WebGL albo na słabym sprzęcie zostaje obrazek
-const ORB = `precision highp float;uniform vec2 s;uniform float t,e;uniform vec2 m;vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453)*2.-1.;}float n3(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+1.),f-1.),u.x),u.y),u.z);}void main(){vec2 p=(gl_FragCoord.xy*2.-s)/min(s.x,s.y);float r=length(p);vec2 d=p/max(r,.001);float w=n3(vec3(d*1.15,t*.55))*(.028+.05*e)+n3(vec3(d*2.2,t*.9+4.))*(.004+.026*e);float R=.66+w;float q=r/R;float px=2.5/min(s.x,s.y);float a=1.-smoothstep(R-px,R+px,r);vec3 c=vec3(0);if(a>0.){float z=sqrt(max(0.,1.-q*q));vec3 n=normalize(vec3(p/R,z+.0001));vec3 k=n;k.xy+=m*.35;vec3 g=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*k*.66+vec3(t*.05+5.3,t*.12+2.1,t*.09);vec3 v=vec3(n3(g+3.),n3(g+7.7),n3(g+13.1));vec3 y=vec3(n3(g+v*1.7+1.7),n3(g+v*1.7+9.2),0.);float f=dot(k,normalize(vec3(.35,.85,.3)))*.55+v.x*1.5+y.x*1.25,b=dot(k,normalize(vec3(-.8,.25,.4)))*.45+v.y*1.4+y.y*1.2;vec3 vio=vec3(.26,.07,.93),mag=vec3(.86,.27,1.),sky=vec3(.08,.66,1.),dp=vec3(.055,.02,.30),pk=vec3(1.,.70,1.);c=mix(dp,vio,smoothstep(-.62,.16,f));c=mix(c,mag,smoothstep(.02,.72,b)*.95);c=mix(c,sky,smoothstep(.0,.74,-b+.35*f)*.95);float fo=f*2.3+b*1.1+t*.10,u=fract(fo);float ss=smoothstep(0.,.62,u)*(1.-smoothstep(.90,1.,u));c*=.62+.58*ss;float ln=exp(-pow((u-.84)*9.,2.));c+=ln*mix(sky,pk,smoothstep(-.35,.35,b))*(.42+.4*e);c=mix(c,c*c*1.15,.18);float fr=pow(1.-z,2.6);c=mix(c,c*.55,smoothstep(.55,.95,q)*.55);c+=fr*mix(vec3(.45,.35,1.),vec3(.45,.9,1.),.5+.5*n.y)*1.15;vec3 l=normalize(vec3(-.45+m.x*.3,.62+m.y*.3,.65));float sp=pow(max(dot(reflect(-l,n),vec3(0,0,1)),0.),46.);c+=sp*.6;float sf=smoothstep(.62,.98,dot(n,normalize(vec3(-.42,.7,.52))));c+=sf*vec3(.5,.42,.75)*.30;float bl=smoothstep(.72,1.,dot(n,normalize(vec3(.55,-.72,.35))));c+=bl*sky*.55;c+=e*.06;}float o=max(0.,r-R);vec3 gc=mix(vec3(.36,.11,.94),mix(vec3(.88,.3,1.),vec3(.1,.72,1.),.5+.5*sin(atan(p.y,p.x)*1.+t*.4)),.45);float gl=exp(-o*5.2)*(.42+.28*e)*(1.-smoothstep(.72,1.,r))*(1.-a);c=min(c,1.);gl_FragColor=vec4(c*a+gc*gl,a+gl);}`;
-const core = cv => {
-  let gl, u, raf = 0, near = false, last = 0, phase = 2, e = 0, k = 1, slow = 0, frames = 0, dead = false; const m = [0, 0], aim = [0, 0], state = {e: 0};
+// Kula Pensa AI: rysowana na żywo na karcie graficznej, umie rozlać się w panel. Bez WebGL albo na słabym sprzęcie zostaje obrazek
+const ORB = `precision highp float;uniform vec2 s,m,h;uniform float t,e,c,u,d;vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453)*2.-1.;}float n3(vec3 p){vec3 i=floor(p),f=fract(p),u=f*f*f*(f*(f*6.-15.)+10.);return mix(mix(mix(dot(h3(i),f),dot(h3(i+vec3(1,0,0)),f-vec3(1,0,0)),u.x),mix(dot(h3(i+vec3(0,1,0)),f-vec3(0,1,0)),dot(h3(i+vec3(1,1,0)),f-vec3(1,1,0)),u.x),u.y),mix(mix(dot(h3(i+vec3(0,0,1)),f-vec3(0,0,1)),dot(h3(i+vec3(1,0,1)),f-vec3(1,0,1)),u.x),mix(dot(h3(i+vec3(0,1,1)),f-vec3(0,1,1)),dot(h3(i+1.),f-1.),u.x),u.y),u.z);}void main(){vec2 p=(gl_FragCoord.xy-.5*s)/u;float fl=clamp((1.-c)/.7,0.,1.);vec2 v=abs(p)-h+c;float sd=length(max(v,0.))+min(max(v.x,v.y),0.)-c;vec2 dr=p/max(length(p),.001);float w=n3(vec3(dr*1.15,t*.55))*(.042+.076*e)+n3(vec3(dr*2.2,t*.9+4.))*(.006+.04*e);sd-=w*(1.-.72*fl);float px=1.6/u;float a=1.-smoothstep(-px,px,sd);vec3 k0=vec3(0);if(a>0.){float q=clamp(1.+sd/c,0.,1.),z=sqrt(max(0.,1.-q*q));vec2 gr=max(v.x,v.y)>0.?sign(p)*normalize(max(v,0.)+1e-5):(v.x>v.y?vec2(sign(p.x),0.):vec2(0.,sign(p.y)));vec3 n=normalize(vec3(gr*q,z+.0001));vec3 k=vec3(p,z);k.xy+=m*.35;vec3 g=mat3(.36,.48,-.8,-.8,.6,0.,.48,.64,.6)*k*.66+vec3(t*.05+5.3,t*.12+2.1,t*.09);vec3 v=vec3(n3(g+3.),n3(g+7.7),n3(g+13.1));vec3 y=vec3(n3(g+v*1.7+1.7),n3(g+v*1.7+9.2),0.);float f=dot(k,normalize(vec3(.35,.85,.3)))*.55+v.x*1.5+y.x*1.25,b=dot(k,normalize(vec3(-.8,.25,.4)))*.45+v.y*1.4+y.y*1.2;vec3 vio=vec3(.26,.07,.93),mag=vec3(.86,.27,1.),sky=vec3(.08,.66,1.),dp=vec3(.055,.02,.30),pk=vec3(1.,.70,1.);k0=mix(dp,vio,smoothstep(-.62,.16,f));k0=mix(k0,mag,smoothstep(.02,.72,b)*.95);k0=mix(k0,sky,smoothstep(.0,.74,-b+.35*f)*.95);float fo=f*2.3+b*1.1+t*.10,u=fract(fo);float ss=smoothstep(0.,.62,u)*(1.-smoothstep(.90,1.,u));k0*=.62+.58*ss;float ln=exp(-pow((u-.84)*9.,2.));k0+=ln*mix(sky,pk,smoothstep(-.35,.35,b))*(.42+.4*e);k0=mix(k0,k0*k0*1.15,.18);k0=mix(k0,vec3(.045,.022,.13)+k0*.13,d*smoothstep(1.04,mix(.30,.62,fl),q));float fr=pow(1.-z,2.6);k0=mix(k0,k0*.55,smoothstep(.55,.95,q)*.55*(1.-fl));k0+=fr*mix(vec3(.45,.35,1.),vec3(.45,.9,1.),.5+.5*n.y)*1.15;vec3 l=normalize(vec3(-.45+m.x*.3,.62+m.y*.3,.65));k0+=pow(max(dot(reflect(-l,n),vec3(0,0,1)),0.),46.)*.6*(1.-.7*d);k0+=smoothstep(.62,.98,dot(n,normalize(vec3(-.42,.7,.52))))*vec3(.5,.42,.75)*.3;k0+=smoothstep(.72,1.,dot(n,normalize(vec3(.55,-.72,.35))))*vec3(.08,.66,1.)*.55;k0+=e*.05;}float o=max(0.,sd);vec3 gc=mix(vec3(.36,.11,.94),mix(vec3(.88,.3,1.),vec3(.1,.72,1.),.5+.5*sin(atan(p.y,p.x)+t*.4)),.45);float gl=exp(-o*4.2)*(.44+.28*e)*(1.-smoothstep(.12,.6,o))*(1.-a);k0=min(k0,1.);gl_FragColor=vec4(k0*a+gc*gl,a+gl);}`;
+const core = (cv, shell) => {
+  let gl, u, raf = 0, near = false, last = 0, phase = 2, e = 0, dim = 0, k = 1, slow = 0, frames = 0, dead = false; const m = [0, 0], aim = [0, 0];
+  // Cel: połowa szerokości, połowa wysokości i promień rogu w pikselach. Kształt goni go sprężyście
+  const o = {e: 0, dim: 0, r: 150, to: [150, 150, 150]}, now3 = [150, 150, 150], vel = [0, 0, 0];
   const init = () => {
-    gl = cv.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power'}); if (!gl) return false;
+    gl = cv.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: false}); if (!gl) return false;
     const pr = gl.createProgram(); for (const [ty, src] of [[gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'], [gl.FRAGMENT_SHADER, ORB]]) { const sh = gl.createShader(ty); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh); }
     gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; gl.useProgram(pr);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const at = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(at); gl.vertexAttribPointer(at, 2, gl.FLOAT, false, 0, 0);
-    u = Object.fromEntries(['s', 't', 'e', 'm'].map(n => [n, gl.getUniformLocation(pr, n)])); return true;
+    u = Object.fromEntries([...'stemhcud'].map(n => [n, gl.getUniformLocation(pr, n)])); return true;
   };
   const off = () => { dead = true; cancelAnimationFrame(raf); raf = 0; cv.classList.remove('on'); };
   const draw = now => {
-    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || 0), gap = now - last; last = now;
-    if (!calm()) { e += (state.e - e) * Math.min(1, dt * 3.2); phase += dt * (.55 + 2.3 * e); m.forEach((v, i) => { m[i] += (aim[i] - v) * Math.min(1, dt * 3); }); }
-    const px = Math.round(Math.min(cv.clientWidth * Math.min(devicePixelRatio, 2), 1100) * k); if (cv.width !== px) cv.width = cv.height = px;
-    gl.viewport(0, 0, px, px); gl.uniform2f(u.s, px, px); gl.uniform1f(u.t, phase); gl.uniform1f(u.e, e); gl.uniform2f(u.m, ...m); gl.drawArrays(gl.TRIANGLES, 0, 3); cv.classList.add('on');
+    raf = 0; const gap = now - last, dt = Math.min(.05, gap / 1000 || 0); last = now;
+    if (calm()) { o.to.forEach((v, i) => { now3[i] = v; vel[i] = 0; }); dim = o.dim; e = 0; }
+    else {
+      for (let n = 0; n < 4; n++) o.to.forEach((v, i) => { vel[i] += ((v - now3[i]) * 95 - vel[i] * 14.5) * dt / 4; now3[i] += vel[i] * dt / 4; });
+      e += (o.e - e) * Math.min(1, dt * 4); dim += (o.dim - dim) * Math.min(1, dt * 6); phase += dt * (.5 + 2.1 * e); m.forEach((v, i) => { m[i] += (aim[i] - v) * Math.min(1, dt * 3); });
+    }
+    const W = cv.clientWidth, H = cv.clientHeight, q = Math.min(Math.min(devicePixelRatio, 2), Math.sqrt(1300000 / (W * H))) * k, w = Math.round(W * q), h = Math.round(H * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const hx = Math.max(30, now3[0]), hy = Math.max(30, now3[1]), c = Math.max(16, Math.min(now3[2], hx, hy));
+    gl.viewport(0, 0, w, h); gl.uniform2f(u.s, w, h); gl.uniform2f(u.h, hx / o.r, hy / o.r); gl.uniform1f(u.c, c / o.r); gl.uniform1f(u.u, o.r * q); gl.uniform1f(u.d, dim); gl.uniform1f(u.t, phase); gl.uniform1f(u.e, e); gl.uniform2f(u.m, ...m); gl.drawArrays(gl.TRIANGLES, 0, 3); cv.classList.add('on');
     // Gdy klatki trwają za długo, najpierw maleje rozdzielczość, a w ostateczności zostaje obrazek
     if (++frames > 10 && gap < 1000) { slow += gap > 45 ? 1 : -.5; if (slow < 0) slow = 0; if (slow > 24) { slow = 0; k *= .62; if (k < .3) return off(); } }
     if (near && !calm()) raf = requestAnimationFrame(draw);
   };
   const go = () => { if (dead || raf || !near || document.hidden) return; if (!gl && !init()) return off(); last = performance.now(); frames = 0; raf = requestAnimationFrame(draw); };
+  o.set = (w, h, c, d) => { o.to = [w / 2, h / 2, c]; o.dim = d; shell.style.cssText = `width:${w}px;height:${h}px;border-radius:${c}px;--dim:${d}`; go(); };
   new IntersectionObserver(([x]) => { near = x.isIntersecting; if (near) go(); else { cancelAnimationFrame(raf); raf = 0; } }, {rootMargin: '10% 0px'}).observe(cv);
   cv.addEventListener('webglcontextlost', off); document.addEventListener('visibilitychange', go); still.addEventListener('click', go);
   if (matchMedia('(hover:hover)').matches) addEventListener('pointermove', p => { if (!near) return; const r = cv.getBoundingClientRect(); aim[0] = Math.max(-1, Math.min(1, (p.clientX - r.left - r.width / 2) / r.width)); aim[1] = Math.max(-1, Math.min(1, -(p.clientY - r.top - r.height / 2) / r.height)); }, {passive: true});
-  return state;
+  return o;
 };
 $$('.mind').forEach(box => {
-  const orb = core(box.querySelector('.core')), sets = [...box.querySelectorAll('.set')], b = [...box.querySelectorAll('.asks button')], line = box.querySelector('.prompt b'), words = b.map(x => x.textContent); let at = 0, auto = true, seen = false, id = 0;
-  const wait = ms => new Promise(r => setTimeout(r, ms));
-  const show = n => { box.classList.toggle('open', n >= 0); sets.forEach((s, k) => s.classList.toggle('on', k === n)); };
-  const run = async n => {
-    const me = ++id, ok = () => me === id; at = n; b.forEach((x, k) => x.setAttribute('aria-pressed', k === n));
-    if (calm()) { line.textContent = words[n]; show(n); return; }
-    show(-1); orb.e = .25; box.classList.add('typing');
-    for (let i = 0; i <= words[n].length; i++) { line.textContent = words[n].slice(0, i) || '\u00a0'; await wait(34); if (!ok()) return; }
-    box.classList.remove('typing'); orb.e = 1; await wait(1250); if (!ok()) return;
-    orb.e = .12; show(n); await wait(6200); if (!ok() || !auto || !seen) return; run((n + 1) % sets.length);
+  const field = box.querySelector('.field'), orb = core(box.querySelector('.core'), box.querySelector('.shell')), asks = [...box.querySelectorAll('.asks button')];
+  const flows = [...box.querySelectorAll('.talkflow')].map(f => ({el: f, faces: [...f.children], auto: f.dataset.auto.split(',').map(Number), sel: []}));
+  let at = 0, face = 0, self = true, seen = false, hover = false, id = 0;
+  const cash = n => box.dataset.eur.replace('0', n), wait = ms => new Promise(r => setTimeout(r, ms));
+  // Czeka, ale nie przełącza niczego, gdy ktoś trzyma kursor na panelu i czyta
+  const hold = async ms => { await wait(ms); while (hover && self) await wait(150); };
+  const size = () => {
+    const el = flows[at].faces[face]; if (el.offsetHeight + 14 > field.clientHeight) field.style.height = el.offsetHeight + 14 + 'px';
+    const r = Math.min(field.clientHeight * .43, field.clientWidth * .46); orb.r = r;
+    if (!face) orb.set(r * 2, r * 2, r, box.classList.contains('asked') ? .8 : 0); else orb.set(el.offsetWidth, el.offsetHeight, matchMedia('(max-width:760px)').matches ? 34 : 48, 1);
   };
-  b.forEach((x, n) => x.addEventListener('click', () => { auto = false; run(n); }));
-  new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && auto) run(at); }, {threshold: .35}).observe(box.querySelector('.field'));
-  still.addEventListener('click', () => { if (seen) run(at); else { id++; line.textContent = words[at]; show(at); } });
+  // Pole ma od razu wysokość najwyższej planszy, żeby strona nie skakała
+  const fit = () => { field.style.height = ''; const need = Math.max(...flows.flatMap(f => f.faces.map(x => x.offsetHeight))) + 14; if (need > field.clientHeight) field.style.height = need + 'px'; size(); };
+  const show = n => { face = n; flows.forEach((f, i) => f.faces.forEach((x, k) => x.classList.toggle('on', i === at && k === n))); size(); };
+  const fill = (f = flows[at]) => {
+    const asked = f.faces[0].textContent, opts = f.faces.slice(1, -1).map(x => [...x.querySelectorAll('.answ button')]);
+    f.faces.slice(1).forEach((x, n) => { x.querySelector('.trail').replaceChildren(...[asked, ...opts.slice(0, n).map((o, i) => o[f.sel[i] ?? f.auto[i]].querySelector('b').textContent)].map(v => { const s = document.createElement('span'); s.textContent = v; return s; })); });
+    const end = f.faces.at(-1), val = i => f.sel[i] ?? f.auto[i]; let all = 0;
+    end.querySelectorAll('[data-if]').forEach(x => { const [i, v] = x.dataset.if.split(':'); x.hidden = val(+i) !== +v; });
+    end.querySelectorAll('[data-sum]').forEach(x => { const n = Object.entries(JSON.parse(x.dataset.sum)).reduce((a, [i, v]) => a + v[val(+i)], 0); all += n; x.textContent = cash(n); });
+    end.querySelectorAll('[data-all]').forEach(x => { x.textContent = cash(all); }); end.querySelectorAll('[data-left]').forEach(x => { x.textContent = cash(x.dataset.left - all); });
+  };
+  const mark = (n, v) => { const b = [...flows[at].faces[n].querySelectorAll('.answ button')]; b.forEach((x, k) => x.classList.toggle('hit', k === v)); };
+  const next = async (n, v, me) => { flows[at].sel[n - 1] = v; mark(n, v); orb.e = .55; await wait(calm() ? 0 : 480); if (me !== id) return false; fill(); show(n + 1); orb.e = .1; return true; };
+  const run = async (n, from = 0) => {
+    const me = ++id, f = flows[n], ok = () => me === id; at = n; asks.forEach((x, k) => x.setAttribute('aria-pressed', k === n));
+    f.sel = []; f.faces.slice(1, -1).forEach(x => x.querySelectorAll('.hit').forEach(y => y.classList.remove('hit'))); fill();
+    if (calm()) { show(1); return; }
+    if (!from) {
+      box.classList.remove('asked'); show(0); orb.e = .3; await wait(650); if (!ok()) return;
+      box.classList.add('asked'); size(); await wait(2100); if (!ok()) return; orb.e = 1; await wait(850); if (!ok()) return;
+    }
+    show(1); orb.e = .1;
+    for (let i = 1; i < f.faces.length - 1; i++) { await hold(i === 1 ? 2100 : 1750); if (!ok() || !self) return; if (!await next(i, f.auto[i - 1], me)) return; }
+    await hold(6000); if (!ok() || !self || !seen) return; run((n + 1) % flows.length);
+  };
+  flows.forEach((f, n) => {
+    f.faces.slice(1, -1).forEach((x, i) => x.querySelectorAll('.answ button').forEach((b, v) => b.addEventListener('click', async () => { self = false; if (await next(i + 1, v, ++id)) f.faces[i + 2].querySelector('h3').focus({preventScroll: true}); })));
+    f.el.querySelector('.redo').addEventListener('click', () => { self = false; run(n, 1); f.faces[1].querySelector('h3').focus({preventScroll: true}); });
+  });
+  asks.forEach((x, n) => x.addEventListener('click', () => { self = true; run(n); }));
+  field.addEventListener('pointerover', e => { hover = e.pointerType === 'mouse' && !!e.target.closest('.face:not(.puts)'); }); field.addEventListener('pointerleave', () => { hover = false; });
+  let w = 0; new ResizeObserver(() => { if (w !== field.clientWidth) { w = field.clientWidth; fit(); } }).observe(field); document.fonts?.ready.then(fit);
+  flows.forEach(f => fill(f)); if (calm()) show(1); else show(0);
+  new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was && self) run(at); }, {threshold: .35}).observe(field);
+  still.addEventListener('click', () => { self = !calm(); run(at); });
 });
 
 // Pensa AI: przykładowa rozmowa z gotowych odpowiedzi
