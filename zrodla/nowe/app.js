@@ -179,26 +179,19 @@ $$('.mind').forEach(box => {
   still.addEventListener('click', () => { if (seen) run(at); else { id++; line.textContent = words[at]; show(at); } });
 });
 
-// Pensa AI: przykładowa rozmowa z gotowych odpowiedzi i trzy trasy przelewu
+// Pensa AI: przykładowa rozmowa z gotowych odpowiedzi
 if ($('#ai')) {
   const talk = $('#talk'), chips = $$('#ai .chips button'); let busy = 0;
   const down = () => talk.scrollTo({top: talk.scrollHeight, behavior: calm() ? 'instant' : 'smooth'});
-  chips.forEach(b => b.addEventListener('click', () => {
-    const part = $(`#ai template[data-q="${b.dataset.q}"]`).content.cloneNode(true), [me, it] = part.children, id = ++busy, dots = document.createElement('div');
+  const say = key => {
+    const part = $(`#ai template[${key}]`).content.cloneNode(true), [me, it] = part.children, id = ++busy, dots = document.createElement('div');
     talk.querySelectorAll('.dots').forEach(e => { e.previousElementSibling?.remove(); e.remove(); }); while (talk.children.length > 6) talk.firstChild.remove();
     dots.className = 'it dots'; dots.innerHTML = '<i></i><i></i><i></i>'; me.classList.add('new'); talk.append(me, dots); down();
     setTimeout(() => { if (id !== busy) return; it.classList.add('new'); dots.replaceWith(it); down(); }, calm() ? 0 : 1100);
-  }));
-  talk.addEventListener('click', e => { const a = e.target.closest('.alt'), r = e.target.closest('[data-r]'); if (a) a.closest('.it').classList.toggle('cheap'); if (r) $$('.pickr .seg button')[r.dataset.r - 1].click(); });
+  };
+  chips.forEach(b => b.addEventListener('click', () => say(`data-q="${b.dataset.q}"`)));
+  talk.addEventListener('click', e => { const a = e.target.closest('.alt'), r = e.target.closest('[data-r]'); if (a) a.closest('.it').classList.toggle('cheap'); if (r) say(`data-r="${r.dataset.r}"`); });
 }
-if ($('#route')) {
-  const b = $$('.pickr .seg button'), cards = $$('.cards article'), ink = $$('.map .ink'), stops = $$('.map .stop'), cash = $('.map .cash'), to = $('.map .to'), TIME = [1000, 4200, 2600]; let at = 2, run = 0, seen = false;
-  const put = p => { const e = ink[at], q = e.getPointAtLength(e.getTotalLength() * p); cash.setAttribute('transform', `translate(${q.x} ${q.y})`); e.style.strokeDashoffset = 1 - p; stops.forEach(s => s.classList.toggle('on', at === 1 && q.x >= +s.getAttribute('cx') - 6)); to.classList.toggle('on', p === 1); };
-  const go = () => { const id = ++run; ink.forEach((e, n) => { e.classList.toggle('on', n === at); e.style.strokeDashoffset = 1; }); if (calm()) { put(1); return; } if (!seen) { put(0); return; } let t0 = 0; const f = t => { if (id !== run) return; t0 ||= t; const k = Math.min(1, (t - t0) / TIME[at]); put(k < .5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2); if (k < 1) requestAnimationFrame(f); else setTimeout(() => { if (id === run && seen) go(); }, 2200); }; requestAnimationFrame(f); };
-  b.forEach((e, n) => e.addEventListener('click', () => { at = n; b.forEach((x, k) => x.setAttribute('aria-pressed', k === n)); cards.forEach((x, k) => x.classList.toggle('on', k === n)); go(); }));
-  new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) go(); else run++; }, {threshold: .3}).observe($('.map')); still.addEventListener('click', go); go();
-}
-
 // Karty lekko odchylają się za myszką
 if (matchMedia('(hover:hover) and (pointer:fine)').matches) $$('.trio article,.lic li,.tile,.stairs li').forEach(e => {
   e.classList.add('lean');
