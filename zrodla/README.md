@@ -3,13 +3,16 @@
 Z tego folderu powstaje strona, która leży piętro wyżej.
 
 ## Zmiana tekstów
-Teksty w trzech językach są w `tresc.mjs`, `tresc-wiecej.mjs`, `tresc-nowe.mjs`, `tresc-ai.mjs`, `tresc-konto.mjs` i `tresc-podstrony.mjs`, w kolejności: angielski, polski, łotewski. Po zmianie uruchom (potrzebny Node.js 18 lub nowszy):
+Teksty po angielsku, polsku i łotewsku są w plikach `tresc*.mjs`, w tej kolejności. Niemiecki, francuski, hiszpański i włoski leżą w `jezyki/`, po jednym pliku na język, pod tymi samymi kluczami. Po zmianie uruchom (potrzebny Node.js 18 lub nowszy):
 
     node build.mjs
 
-Powstaną od nowa wszystkie 81 podstron. Nie poprawiaj plików HTML ręcznie, bo następne uruchomienie je nadpisze.
+Powstaną od nowa wszystkie 196 podstron (28 w każdym z 7 języków). Nie poprawiaj plików HTML ręcznie, bo następne uruchomienie je nadpisze.
 
 ## Co gdzie jest
+- `jezyki/pliki.mjs`: lista dodatkowych języków i adresy ich podstron. Tu dopisuje się kolejny język.
+- `logo/`: logo Pensa w dużej rozdzielczości (`logo/gotowe/`) i skrypt, który je składa.
+- `media.py`: pakiet do pobrania ze strony dla mediów oraz logo w menu i w stopce.
 - `cennik.mjs`: ceny. Puste miejsce (`null`) pokazuje na stronie „Podamy przed startem”.
 - `poradnik.mjs`: artykuły poradnika. Nowy artykuł dopisz na końcu listy.
 - `build.mjs`: układ podstron i menu. Po wpisaniu domeny w `SITE` powstaną też mapa strony i oznaczenia języków dla Google.

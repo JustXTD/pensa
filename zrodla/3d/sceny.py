@@ -30,7 +30,8 @@ def finish(pose,n):
             if m.name.startswith('ring'): m.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].keyframe_insert('default_value',frame=g+10)
     for f in F:
         p=f'{dst}/ruch/{NAME}/{f:03d}.jpg'
-        if os.path.exists(p) and not PICK: continue
+        if os.environ.get('LATKA') and not os.path.exists(p): continue
+        if os.path.exists(p) and not PICK and not os.environ.get('LATKA'): continue
         s.frame_set(f+10); out(p,'JPEG')
 def rig(dark=True):
     area((-9,-7,11),(0,0,0),9,2600 if dark else 1700,'#ffffff'); area((11,-3,5),(0,0,1),7,1900 if dark else 900,'#8a5cff'); area((-10,4,3),(0,0,1),6,1500 if dark else 500,'#19d8ff'); area((0,-12,2),(0,0,0),12,500,'#ffffff',3)
@@ -69,6 +70,7 @@ def phone(e,img,w=3.55,h=7.5):
     fr=mat('fr','#b9b2d6',metal=1,rough=.22); gl=mat('gl','#050409',rough=.05,coat=1)
     a=slab(w,h,.4,.62,[fr],.07); a.parent=e; b=slab(w-.1,h-.1,.02,.57,[gl],0); b.parent=e; b.location=(0,0,.2)
     sc=mat('sc',rough=.25,img=img,scale=(w-.26,h-.26),emit=1.0); sc.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.06; s=slab(w-.26,h-.26,.01,.5,[gl,sc],0); s.parent=e; s.location=(0,0,.214)
+    if img.endswith('app.png'): rect(e,-w/2,-h/2,w/2,h/2,.22)
 if name=='kartaA': R(1500,1200,transparent=True,world=(.25,.2,.45),ws=.5); rig(); card('g',(0,0,0),(52,-14,22)); cam((0,-24,3),(0,0,0),62); out(dst+'/kartaA.png')
 if name=='kartaK': R(1500,1200,transparent=True,world=(.25,.2,.45),ws=.5); rig(); card('k',(0,0,0),(52,-14,22)); cam((0,-24,3),(0,0,0),62); out(dst+'/kartaK.png')
 if name=='kartaB': R(1500,1200,transparent=True,world=(.25,.2,.45),ws=.5); rig(); card('n',(0,0,0),(60,18,-20)); cam((0,-24,3),(0,0,0),62); out(dst+'/kartaB.png')
@@ -99,7 +101,7 @@ if name=='walizka':
         for y in (-.85,.85): cyl(.36,.34,(x,y,.36),dk,(0,math.pi/2,.2),.08,e); box((.5,.62,.36),(x,y,.78),dk,.12,5,e)
     for x in (-1.0,1.0): cyl(.11,3.2,(x,.55,Z+4.9),al,(0,0,0),.02,e)
     box((2.75,.42,.42),(0,.55,Z+6.45),dk,.18,8,e); box((1.9,.4,.22),(0,-.35,Z+3.92),dk,.1,6,e); box((.24,.44,1.5),(2.66,0,Z),dk,.1,6,e)
-    lg=mat('lg',rough=.3,img=D+'/tex/n.png',scale=(1.5,.95)); t=slab(1.5,.95,.06,.14,[al,lg],.01); t.parent=e; t.location=(-1.35,-1.62,Z+2.6); t.rotation_euler=(math.radians(84),math.radians(8),0)
+    lg=mat('lg',rough=.3,img=D+'/tex/n.png',scale=(1.5,.95)); t=slab(1.5,.95,.06,.14,[al,lg],.01); t.parent=e; t.location=(-1.35,-1.62,Z+2.6); t.rotation_euler=(math.radians(84),math.radians(8),0); rect(t,-.75,-.475,.75,.475,.03)
     c=card('g',(X-3.0,-3.0,1.62) if M else (X-5.4,-2.2,1.86),(70,0,-16),.56 if M else .68); be,bc=base(e),base(c)
     cam((0,-36,6.6),(0,0,5.6),52 if M else 56,5.6,(X,-1.4,4),(0,.216 if M else .01))
     def pose(t):
@@ -159,7 +161,7 @@ if name in('karta_g','karta_n','tlo'):
         for g in sorted({g for f in F for g in (f-1,f,f+1)}): pose(g); e.keyframe_insert('rotation_euler',frame=g+10)
         for f in F:
             p=f'{dst}/{name}/{f:03d}.png'
-            if PICK or not os.path.exists(p): s.frame_set(f+10); out(p)
+            if PICK or os.environ.get('LATKA') or not os.path.exists(p): s.frame_set(f+10); out(p)
 if name=='krypto':
     # Karta do krypto: lekko się kołysze, trzy monety krążą wokół niej. Pętla 6,4 s (192 klatki), bez cięcia
     R(*((1000,2000) if M else (2400,1350)),world=(.02,.01,.05),ws=1); cyc('#150b40',.5,15)

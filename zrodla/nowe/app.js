@@ -1,9 +1,10 @@
 {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const root = document.documentElement, lang = root.lang, T = JSON.parse($('#ui').textContent);
-const NB = '\u00a0', loc = {en: 'en-IE', pl: 'pl-PL', lv: 'lv-LV'}[lang];
-// Kwoty: €1,840 po angielsku, 1 840 € po polsku i łotewsku
-const num = n => n.toLocaleString(loc, {maximumFractionDigits: 0, useGrouping: 'always'});
+const NB = '\u00a0', loc = {en: 'en-IE', pl: 'pl-PL', lv: 'lv-LV', de: 'de-DE', fr: 'fr-FR', es: 'es-ES', it: 'it-IT'}[lang];
+// Kwoty: €1,840 po angielsku, 1 840 € po polsku, łotewsku i francusku, 1.840 € po niemiecku, hiszpańsku i włosku
+const fmt = (n, o) => new Intl.NumberFormat(loc, {useGrouping: 'always', ...o}).format(n).replace(/\u202f/g, NB);
+const num = n => fmt(n, {maximumFractionDigits: 0});
 const eur = n => lang === 'en' ? '€' + num(n) : num(n) + NB + '€';
 const store = {get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }};
 const calm = () => root.classList.contains('still') || matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -78,7 +79,7 @@ $$('.mo').forEach(v => {
 // Portfel: symulacja wymiany na zmyślonych kursach
 if ($('#swap')) {
   const BTC = 60000, USD = 1.1, b = $$('#swap .seg button'), w = $('#worth'); let m = 0;
-  const f = (n, d) => new Intl.NumberFormat(loc, {maximumFractionDigits: d, minimumFractionDigits: d === 2 ? 2 : 0}).format(n);
+  const f = (n, d) => fmt(n, {maximumFractionDigits: d, minimumFractionDigits: d === 2 ? 2 : 0});
   const draw = () => { const v = +w.value, btc = f(v / BTC, 6) + NB + 'BTC', usd = f(v * USD, 2) + NB + 'USDC'; $('#worthv').textContent = eur(v); $('#give').textContent = m === 2 ? btc : eur(v); $('#get').textContent = m ? usd : btc; $('#rate').textContent = m === 1 ? '1' + NB + 'USDC = ' + (lang === 'en' ? '€' : '') + f(1 / USD, 4) + (lang === 'en' ? '' : NB + '€') : '1' + NB + 'BTC = ' + (m ? f(BTC * USD, 0) + NB + 'USDC' : eur(BTC)); };
   b.forEach((e, n) => e.addEventListener('click', () => { m = n; b.forEach((x, k) => x.setAttribute('aria-pressed', k === n)); draw(); })); w.addEventListener('input', draw); draw();
 }
@@ -369,7 +370,7 @@ if ($('.acct')) {
 if ($('#linker')) {
   const what = $('#lwhat'), sum = $('#lsum'), pay = $('#lpay'), got = $('#lgot'), slip = $('.paper .slip');
   const val = () => { const n = parseFloat(sum.value.replace(/\s/g, '').replace(',', '.')); return n > 0 ? Math.min(99999, n) : 0; };
-  const cash = n => new Intl.NumberFormat({en: 'en-IE', pl: 'pl-PL', lv: 'lv-LV'}[lang], {style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}).format(n);
+  const cash = n => fmt(n, {style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
   const back = () => { slip.classList.remove('paid'); pay.textContent = pay.dataset[0]; got.textContent = got.dataset[0]; got.classList.remove('is'); };
   const draw = () => { $('#lname').textContent = what.value.trim() || what.defaultValue; $('#lbig').textContent = cash(val()); pay.disabled = !val(); back(); };
   what.addEventListener('input', draw); sum.addEventListener('input', draw);
@@ -382,6 +383,11 @@ if ($('#hq')) {
   const find = () => { const w = plain(q.value).split(/\s+/).filter(Boolean); let n = 0; all.forEach(([e, s]) => { const ok = w.every(x => s.includes(x)); e.hidden = !ok; n += ok; }); secs.forEach(e => { e.hidden = !e.querySelector('details:not([hidden])'); }); $('#h0').hidden = n > 0; $('#hn').textContent = w.length ? `${$('#hn').dataset.n} ${n}` : ''; $('#answers').classList.toggle('found', w.length > 0); };
   q.addEventListener('input', find); if (q.value) find();
 }
+
+// Media: kopiowanie opisu i kodów kolorów
+$$('[data-copy]').forEach(b => { const was = b.textContent; let t = 0; b.addEventListener('click', async () => { const s = b.dataset.copy || b.previousElementSibling.textContent.replace(/\u00a0/g, ' ');
+  try { await navigator.clipboard.writeText(s); } catch { const x = document.createElement('textarea'); x.value = s; x.style.cssText = 'position:fixed;opacity:0'; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); b.focus(); }
+  b.textContent = b.dataset.done; clearTimeout(t); t = setTimeout(() => { b.textContent = was; }, 1600); }); });
 
 // Podgląd (GitHub Pages albo własny komputer): formularze pokazują wynik, ale niczego nie wysyłają
 const preview = !location.hostname || /github\.io$|localhost|^127\./.test(location.hostname);

@@ -20,5 +20,5 @@ for k,z in (('wide',''),('tall','-m')):
     if os.path.exists(f): i=Image.open(f).convert('RGB'); i=i.resize((960,1920),Image.LANCZOS) if z else i; i.save(f'{O}/metal{z}.webp',quality=84,method=6)
 i=src('wazon').convert('RGB'); i.resize((900,1350),Image.LANCZOS).save(f'{O}/wazon.webp',quality=82,method=6)
 i=src('kartaA').convert('RGBA'); i=i.crop(i.getbbox()); i.resize((900,round(900*i.height/i.width)),Image.LANCZOS).save(f'{O}/karta.webp',quality=86,method=6); print('karta',i.size)
-h=src('hero').convert('RGB'); w=round(h.height*1200/630); h.crop((h.width-w,0,h.width,h.height)).resize((1200,630),Image.LANCZOS).save(f'{O}/social.jpg',quality=86)
+h=src('hero').convert('RGB'); k=min(h.width/1200,h.height/630); w,v=round(1200*k),round(630*k); h.crop((h.width-w,h.height-v,h.width,h.height)).resize((1200,630),Image.LANCZOS).save(f'{O}/social.jpg',quality=86)
 print(sum(os.path.getsize(f'{O}/{f}') for f in os.listdir(O))//1024,'KB')
