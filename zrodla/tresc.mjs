@@ -88,6 +88,7 @@ export const T = {
 
   ft1: ['PensaPay is in preparation and does not currently provide payment, electronic money, crypto-asset or crowdfunding services. This website is for information only and is not an offer or investment advice. The features described are plans and may change.', 'PensaPay jest w przygotowaniu i nie świadczy obecnie usług płatniczych, pieniądza elektronicznego, kryptoaktywów ani crowdfundingu. Strona ma charakter informacyjny i nie jest ofertą ani poradą inwestycyjną. Opisane funkcje to plany, które mogą się zmienić.', 'PensaPay ir sagatavošanā un pašlaik nesniedz maksājumu, elektroniskās naudas, kriptoaktīvu vai kolektīvās finansēšanas pakalpojumus. Šī vietne ir informatīva un nav piedāvājums vai ieguldījumu konsultācija. Aprakstītās funkcijas ir plāni un var mainīties.'],
   ft2: ['Apple Pay, Google Pay and TikTok are trademarks of their respective owners. Their mention does not imply a partnership.', 'Apple Pay, Google Pay i TikTok to znaki towarowe ich właścicieli. Ich wymienienie nie oznacza współpracy.', 'Apple Pay, Google Pay un TikTok ir to īpašnieku preču zīmes. To pieminēšana nenozīmē sadarbību.'],
+  ft3: ['PENSA Sp. z o.o., ul. Stefana Batorego 18/108, 02-591 Warszawa, Poland. KRS: 0001254800, NIP: 7011324810.', 'PENSA Sp. z o.o., ul. Stefana Batorego 18/108, 02-591 Warszawa. KRS: 0001254800, NIP: 7011324810.', 'PENSA Sp. z o.o., ul. Stefana Batorego 18/108, 02-591 Warszawa, Polija. KRS: 0001254800, NIP: 7011324810.'],
   ft_p: ['Product', 'Produkt', 'Produkts'],
   ft_c: ['PensaPay', 'PensaPay', 'PensaPay'],
 

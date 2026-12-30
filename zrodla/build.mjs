@@ -12,7 +12,7 @@ import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
 // Wpisz domenę (np. 'https://pensapay.com'), a powstaną sitemap.xml i odnośniki językowe dla Google.
-const SITE = '';
+const SITE = 'https://pensapay.com';
 
 for (const X of [M, N, A, K, P, Object.fromEntries(ART.flatMap(x => [["t_" + x.id, x.title], ["d_" + x.id, x.desc]]))]) for (const k in X) { if (T[k]) throw new Error('Klucz jest w dwóch plikach: ' + k); T[k] = X[k]; }
 
@@ -184,7 +184,7 @@ ${scene('about', 'ho_h', 'ho_p', 'side dark')}
 <section class="lic" id="licences"><div class="wrap"><h2>${t('li_h')}</h2><p>${t('li_p')}</p><ul>${[['EMI', 'l1', 'card'], ['CASP', 'l2', 'crypto'], ['', 'l4', 'crowd']].map(([ab, k, to]) => `<li class="rise"><em>${t('li_s')}</em><h3>${t(k)}${ab ? ` <abbr>${ab}</abbr>` : ''}</h3><p>${t(k + 'p')}</p><a href="${href(to)}" aria-label="${t('more')}: ${t(k)}">${t('more')}<i aria-hidden="true"></i></a></li>`).join('')}</ul>${btn(href('steps'), 'li_go', 'ink')}<small>${t('li_n')}</small></div></section>
 <section class="wait" id="waitlist"><div class="wrap">
   <div class="left"><h2>${t('wa_h')}</h2><p>${t('wa_p')}</p>
-    <form id="join" data-api="${a('api/waitlist.php')}" novalidate>
+    <form id="join" data-api="${a('api/waitlist')}" novalidate>
       <label for="wmail">${t('wa_mail')}</label><div class="line"><input id="wmail" name="email" type="email" autocomplete="email" placeholder="name@example.com" required><button class="btn ink">${t('wa_go')}</button></div>
       <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <label class="ok"><input type="checkbox" name="ok" value="1" id="wok" required><span>${t('wa_ok')}</span></label>
@@ -196,7 +196,7 @@ ${scene('about', 'ho_h', 'ho_p', 'side dark')}
 </div></section>
 ${faq([['f1', 'f1p'], ['f2', 'f2p'], ['f3', 'f3p'], ['f6', 'f6p'], ['f7', 'f7p'], ['f4', 'f4p'], ['f5', 'f5p']])}
 <section class="part" id="partners"><div class="wrap"><div><h2>${t('pa_h')}</h2><p>${t('pa_p')}</p><dl class="seek">${[['pa1', 'pa1p'], ['wh3', 'pa2p'], ['o_pay', 'pa3p']].map(([k, p]) => `<div class="rise"><dt>${t(k)}</dt><dd>${t(p)}</dd></div>`).join('')}</dl></div>
-  <form id="contact" data-api="${a('api/contact.php')}" novalidate>
+  <form id="contact" data-api="${a('api/contact')}" novalidate>
     <label for="email">${t('wa_mail')}</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@company.com" required>
     <label for="topic">${t('l_topic')}</label><select id="topic" name="topic"><option value="travel">${t('o_travel')}</option><option value="live">${t('o_live')}</option><option value="payments">${t('o_pay')}</option><option value="other">${t('o_other')}</option></select>
     <label for="msg">${t('l_msg')}</label><textarea id="msg" name="msg" rows="4" required></textarea>
@@ -339,7 +339,7 @@ ${flow('pv_h', 'pv')}${cmp('pt_h', 'pt_', 3, t('pt_a'), t('pt_b'))}${when('ps_h'
   }[name]();
 
   const sub = SUBS.includes(name), title = sub ? `${t('m_' + name)} | ${t('t_crypto')}` : t('t_' + name), desc = t(sub ? HERO[name][1] : 'd_' + name);
-  const url = l => SITE + '/' + FILES[name][l].replace(/index\.html$/, '');
+  const url = l => SITE + '/' + FILES[name][l].replace(/index\.html$|\.html$/, '');
   const seo = SITE ? `<link rel="canonical" href="${url(i)}">${L.map((l, j) => `<link rel="alternate" hreflang="${l}" href="${url(j)}">`).join('')}<link rel="alternate" hreflang="x-default" href="${url(0)}"><meta property="og:url" content="${url(i)}"><meta property="og:image" content="${SITE}/img/social.jpg">` : '';
   const ui = Object.fromEntries(Object.entries(UI).map(([k, v]) => { const x = v[i]; return [k, Array.isArray(x) ? x.map(s => tidy(s, i)) : tidy(x, i)]; }));
   return `<!DOCTYPE html>
@@ -363,7 +363,7 @@ ${body}
 <footer><div class="wrap">
   <img class="flogo" src="${a('logo-full.png')}" width="1227" height="295" alt="PensaPay" loading="lazy">
   <nav aria-label="${t('a_foot')}"><div><h4>${t('ft_p')}</h4><a href="${href('ai')}">${t('n_ai')}</a><a href="${href('acc')}">${t('n_acc')}</a><a href="${href('card')}">${t('n_card')}</a><a href="${href('travel')}">${t('n_travel')}</a><a href="${href('live')}">${t('n_live')}</a><a href="${href('firm')}">${t('n_firm')}</a><a href="${href('crowd')}">${t('l4')}</a><a href="${href('price')}">${t('n_price')}</a></div><div><h4><a href="${href('crypto')}">${t('n_crypto')}</a></h4>${SUBS.map(k => `<a href="${href(k)}">${t('m_' + k)}</a>`).join('')}</div><div><h4>${t('ft_c')}</h4><a href="${home('waitlist')}">${t('join')}</a><a href="${href('about')}">${t('n_about')}</a><a href="${href('safe')}">${t('n_safe')}</a><a href="${home('licences')}">${t('n_lic')}</a><a href="${href('steps')}">${t('n_steps')}</a><a href="${home('partners')}">${t('n_part')}</a><a href="${href('help')}">${t('n_help')}</a><a href="${href('guide')}">${t('n_guide')}</a><a href="${home('film')}">${t('n_film')}</a></div></nav>
-  <p>${t('ft1')}</p><p>${t('ft2')}</p>
+  <p>${t('ft1')}</p><p>${t('ft2')}</p><p>${t('ft3')}</p>
   <button id="still" type="button">${esc(ui.motion[0])}</button>
 </div></footer>
 <script type="application/json" id="ui">${JSON.stringify(ui).replace(/</g, '\\u003c')}</script>
@@ -376,7 +376,7 @@ ${body}
 for (const f of ['style.css', 'app.js']) copyFileSync(join(HERE, 'nowe', f), join(OUT, f));
 for (const n in FILES) FILES[n].forEach((f, i) => { const p = join(OUT, f); mkdirSync(dirname(p), {recursive: true}); writeFileSync(p, page(n, i)); });
 if (SITE) {
-  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.values(FILES).flat().map(f => `<url><loc>${SITE}/${f.replace(/index\.html$/, '')}</loc></url>`).join('')}</urlset>\n`);
+  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${Object.values(FILES).flat().map(f => `<url><loc>${SITE}/${f.replace(/index\.html$|\.html$/, '')}</loc></url>`).join('')}</urlset>\n`);
   writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nDisallow: /api/\nSitemap: ${SITE}/sitemap.xml\n`);
 }
 const idle = Object.keys(T).filter(k => !used.has(k));

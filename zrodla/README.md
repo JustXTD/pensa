@@ -20,4 +20,4 @@ Powstaną od nowa wszystkie 81 podstron. Nie poprawiaj plików HTML ręcznie, bo
 
 Klatek animacji nie ma w repozytorium, bo zajmują ponad 1 GB. Gotowe filmy są w `../film`. Skrypty `.sh` w `3d/` i `film/` to zapis kolejnych kroków renderowania i mogą wymagać dopasowania do Twojego komputera.
 
-Obsługi zapisów na listę (PHP) tu nie ma. Uzupełnionego pliku `config.php` nigdy nie wrzucaj do publicznego repozytorium, bo zawiera hasło.
+Obsługa formularzy jest w `../worker` (Cloudflare Workers, bez PHP). Haseł nigdy nie wrzucaj do publicznego repozytorium: ustawia się je poleceniem `npx wrangler secret put`.

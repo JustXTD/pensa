@@ -7,4 +7,12 @@ Website of PensaPay in English, Polish and Latvian. Static HTML, CSS and JavaScr
 - `img/`, `film/`, `fonts/`: images, the looping opening film and fonts (font licences are in `fonts/`)
 - `zrodla/`: source files: texts, page generator, 3D scenes and film scripts. Start with `zrodla/README.md` (in Polish)
 
-On GitHub Pages the forms run as a preview and send nothing. Real sign-ups need the PHP backend, which is not part of this repository.
+## Hosting
+
+The site runs on Cloudflare Workers at https://pensapay.com (`wrangler.jsonc`). Every push to `main` deploys it.
+
+- `worker/`: form handling (`/api/waitlist`, `/api/contact`), data in the D1 database `pensapay-site`, tables in `migrations/`
+- The waitlist opens once the secrets `SMTP_USER` and `SMTP_PASS` are set. `CONTACT_TO` (optional) forwards contact messages by email
+- `.assetsignore`: files that must not be published
+
+On GitHub Pages the forms run as a preview and send nothing.

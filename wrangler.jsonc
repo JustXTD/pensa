@@ -1,0 +1,15 @@
+{
+  "name": "pensapay-site",
+  "account_id": "852f44680475c7776c818c9334185253",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "d1_databases": [{ "binding": "DB", "database_name": "pensapay-site", "database_id": "5644910d-75e7-479b-9bf8-6c326922acda" }],
+  "vars": { "SITE": "https://pensapay.com", "SMTP_HOST": "mail.xtdhost.com", "SMTP_PORT": "465" },
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "pensapay.com/*", "zone_name": "pensapay.com" },
+    { "pattern": "www.pensapay.com/*", "zone_name": "pensapay.com" }
+  ]
+}
