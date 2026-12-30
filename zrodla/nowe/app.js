@@ -276,6 +276,87 @@ if ($('#shop')) {
   });
 }
 
+// Globus przelewów: lądy z kropek, łuki między miastami i świecące komety. Rysowany na karcie graficznej, a bez niej zostaje obrazek
+if ($('#globe')) {
+  const LAND = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAHAEAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAOABAAAAAAAAACAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAwAEAAAAAAAAADwAAAAAAAAAAAAAAAAAAADAAAAAAAAAAgB8AAAAAAAAAAAAAAAAAAAgABgAAAAAAAADwAAAAAAAAAAAAAAAAAAAABgADAAAAAAAAAPADAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAP8DAAAAAAAAAAAAAAAAAAB8AIACAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAADgfwAAAAAAAAAAAAAAAAAAAP8BgAAAAAAAAAAAAP8PAAAAAAA8AAAAAAAAgAfQfwAAAAAAAAAAAAAA/w8AAAAAAPwAAAAAAAAAfuD/AQAAAAAAAAAAAAD+PwAAAAAA8A8AAAAAAADg//8fAAAAAAAAAAAAAAD/PwAAAAAA+A8AAAAAAADw//8/AAAAAAAAAAAAAAD/fwAAAAAA8D8AAAAAAADA////AAAAAAAAAAAAAADg/w8AAAAAAP8PAAAAAAAA+P//PwAAAAAAAAAAAAAA8P8HAAAAAID/BwAAAAAAAPj//z8AAAAAAAAAAAAAAMD/PwAAAAAA/n/AAAAAAADA////AQAAAAAAAAAAAAAA/v8HAAAAAOD/DxwAAAAAAPj//z8AAAAAAAAAAAAAAAD+/x8AAAAA4P8PHgAAAAAA+P//PwAAAAAAAAAAAAAAAP7/PwAAAADg/x84CAAAAACA//9/AAAAAAAAAAAAAAAA4P//BwAAAAD+/wMHAAAAAAAA//8HAAAAAAAAAAAAAAAA/P//AQAAAMD//8ADAAAAAACA//8AAAAAAAAAAAAAAAAA/v//AQAAAID//4cDAAAAAAAA/88BAAABAAAAAAAAAAAA////BwAAAAD//x8MAAAAAAAA8B8HAAgAAAAAAAAAAAAA+P//PwAAAADg//+DAQAAAAAAAPZgAAAAAAAAAAAAAAAAgP///wcAAAAA/P8/AAAAAAAAAAA8DAAAAAAAAAAAAAAAAOD///8HAAAAAP7/HwAAAAAAAAAACgQAAAAAAAAAAAAAAAD4////AwAAAAD//x8AAAAAAAAAAACAAAEAAAAAAAAAAAAA+P///w8AAAAA/v8fAAAAAAAAACAAwAAAAAAAAAAAAAAAAPD///8/AAAAAPz/PwAAAAAAAHAAAL6BAAAAAAAAAAAAAADA/////wAAAADg//8BAAAAAAAwAADiDwAAAAAAAAAAAAAAAP////8HAAAAgP//HwAAAAAAQAAIAD8UAAAAAAAAAAAAAADw////HwAAAAD4//8BAAAAAAAOTAH9gQAAAAAAAAAAAAAAAP7//y8AAAAAwP//HwAAAAAA+PsEsAcEAAAAAAAAAAAAAADA//+/AQAAAAD4//8PAAAAAAAOPgcGAAAAAAAAAAAAAAAAAPj//wMAAAAAAP///wEAAAAA4PAHAAAAAAAAAAAAAAAAAAAA/v//AAAAAADg////AAAAAAAc/AEAAAAAAAAAAAAAAAAAAMD//wcAAAAAAPz//z8AAAAA0AIfIAAAAAAAAAAAAAAAAAAA8P//AAAAAACA////DwAAAABmxAMAAAAAAAAAAAAAAAAAAAD//wcAAABwgv////8AAAAAMAMwAAAAAAAAAAAAAAAAAAAA8P8HAAAAgP//////HwAAEAAQAEEAAAAAAAAAAAAAAAAAAOj/DwAAAID//////38AAEAAAADAgQAAAAAAAAAAAAAAAADQ/h8AAAAA/v//////AwBAAcAIAAgAAAAAAAAAAAAAAAAAGPg7AAAAAP7//////wMAwABACAAGAAAAAAAAAAAAAAAAABigAAAAAAD//////x8EAOAAQDwAAAAAAAAAAAAAAAAAAAAHAAAAAADg//////8LAAA8gNAPAAAAAAAAAAAAAAAAAAD4AwAAAAAA+P////8/DwCABwD/AQYAAAAAAAAAAAAAAADgDwAAAAAAwP///////AEAPgD4BxgAAAAAAAAAAAAAAADwDwAAAAAAAP7/////8w8A+APsD0AAAAAAAAAAAAAAAAD+D1AJAAAAAP7/////+T8A/AP+AzAAAAAAAAAABAAAAIAfBsAAAAAAgP////8//h8A/4H/BAAAAAAAAAAAAAAAAPjhgAEAAAAA+P/////5/wH4H/4nAAAAAAAAAAAAAAAAwAcAAwAAAADg/////+f/D/z/+f8DAAAAAAAAAAAAAADkBwAAAAAAAOD/////+f8D/////yMAAAAAAAAAAAAAgPwBAAAAAAAA+P///z//E+D/////BQAAAAAAAAAAAAD0D4AAAAAAAOD///9//sf//////wMAAAAAAAAAAAAA9h+AAQAAAADA////f//x//////8DAAAAAAAAAAAAAP8DEAAAAAAA8f/////P//////8/AAAAAAAAAAAAAP3/QwAAAAAAgP////+///////9/AAAAAAAAAAAAgP7/PwAAAAAA4P9/vv////////8PAAAAAAAAAAAA+P//BwAAAAAA/v9hwP///////z8QAAAAAAAAAADw//8fAAAAAAD8PwDA////////DzQAAAAAAAAAAP///w8AAAAAAP8HAPv//////3+QBwAAAAAAAAD+//8/AAAAAADgBwD7//////9/GA4AAAAAAACA////DwAAAADgA4T4//j/////i8EAAAAAAAAA/v//PwAAAADgB4D5//j/////w4AAAAAAAAAA////PwAAAADwQ+T+f/7/////HhAAAAAAAAD4////AwAAAOAPzGd8/P////8fCAAAAAAAAPz///8AAAAA+MP8gMf//////4MBAAAAAADw////EwAAAABf/sDn//////+HAAAAAAAA+P///w8AAADg7799/P////9/IgAAAAAA8P///wcAAADw//9+/v////8/AQAAAAAA/v//fxgAAID///////////8BAAAAAAD9//8fHAAAgP//////////vwAAAAAA4P///18AAAD5/////////38BAAAAAPj///0fAADo/v////////8PBAAAAOD///d/AADw+f////////8HAwAAAP7/f/8DAAAF+////////wEGABAA/v8f/gAAAMPx//////8/wAEAAvD/D/gBAAAD8///////H3AAAAP//wM/AAAwMv7//////4AAwIX//4ADAACAD////////xEA/v//Bw5gAADf////////ecD///9oAgMA+P7///////8h/v//AcMDAnj///////9f/v//34MDBzjv///////D////////fyAAAAAAAPj///////8PGBAAAADg////////B34CAAAA4GNfGv4BYED+//+B/////////////z8AeDv4AwCI/o8AADAE+AMABD4AAAD78A8ABB8MAADffwBAUAAA0PoPBgAAAIDuDwEQAADoHwAAAAD/AQAAAAYAAA==';
+  const box = $('#globe'), cv = box.querySelector('canvas'), pins = [...box.querySelectorAll('.pin')], rows = [...document.querySelectorAll('.routes button')];
+  const RAD = Math.PI / 180, vec = (la, lo) => [Math.cos(la * RAD) * Math.sin(lo * RAD), Math.sin(la * RAD), Math.cos(la * RAD) * Math.cos(lo * RAD)];
+  const main = rows.map(b => { const n = b.dataset.r.split(',').map(Number); return {a: vec(n[0], n[1]), b: vec(n[2], n[3]), ll: n}; });
+  // Pozostałe miasta tylko świecą w tle: Madryt, Rzym, Sztokholm, Stambuł, Dubaj, Bombaj, Sydney, São Paulo, Toronto, Meksyk, Nairobi, Kapsztad, San Francisco, Seul
+  const more = [[40.4, -3.7], [41.9, 12.5], [59.3, 18.1], [41, 29], [25.2, 55.3], [19.1, 72.9], [-33.9, 151.2], [-23.5, -46.6], [43.7, -79.4], [19.4, -99.1], [-1.3, 36.8], [-33.9, 18.4], [37.8, -122.4], [37.6, 127]].map(c => vec(...c));
+  const side = [[0, 8], [2, 3], [4, 10], [1, 7], [12, 9], [5, 6], [13, 12], [3, 5], [11, 1], [8, 2], [7, 11], [4, 13], [9, 0], [6, 13]].map(([a, b], n) => ({a: more[a], b: more[b], t: (n * .37) % 1.6, v: .16 + (n * 7 % 5) * .02}));
+  const VS = {
+    body: 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}',
+    dot: `attribute vec3 p;uniform mat3 R;uniform vec2 s,c;uniform float u,z;uniform vec4 w;uniform vec3 h0,h1;varying vec3 n;varying float g;void main(){n=R*p;gl_Position=vec4((c+n.xy*u)/s*2.-1.,0,1);float d=acos(clamp(dot(p,w.xyz),-1.,1.));g=w.w>0.?exp(-pow((d-w.w)/.045,2.))*max(0.,1.-w.w/.75):0.;g+=.55*exp(-pow(acos(clamp(dot(p,h0),-1.,1.))/.1,2.))+.55*exp(-pow(acos(clamp(dot(p,h1),-1.,1.))/.1,2.));gl_PointSize=n.z<0.?0.:z*(1.+.5*min(g,1.));}`,
+    arc: `attribute vec2 p;uniform mat3 R;uniform vec2 s,c;uniform float u,b,l;uniform vec3 A,B;varying vec2 k;varying vec3 q;vec3 at(float t){float o=acos(clamp(dot(A,B),-1.,1.));vec3 v=(sin((1.-t)*o)*A+sin(t*o)*B)/sin(o);return R*v*(1.+l*4.*t*(1.-t));}void main(){q=at(p.x);vec2 d=normalize(at(p.x+.004).xy-at(p.x-.004).xy+1e-6);gl_Position=vec4((c+q.xy*u+vec2(-d.y,d.x)*p.y*b)/s*2.-1.,0,1);k=p;}`
+  };
+  const FS = {
+    body: `precision highp float;uniform vec2 s,c;uniform float u;void main(){vec2 p=(gl_FragCoord.xy-c)/u;float r=length(p);vec3 rim=mix(vec3(.88,.3,1.),vec3(.1,.73,1.),smoothstep(-.75,.75,p.x*.85-p.y*.5));if(r<1.){float z=sqrt(1.-r*r);vec3 n=vec3(p,z);float l=max(0.,dot(n,normalize(vec3(-.35,.62,.7))));vec3 k=mix(vec3(.045,.02,.12),vec3(.21,.07,.62),pow(l,1.5));float f=pow(1.-z,2.6);k+=rim*f*.95+rim*pow(1.-z,.9)*.12;float a=1.-smoothstep(1.-1.5/u,1.,r);float o=exp(-(r-1.)*7.)*.5;gl_FragColor=vec4(mix(rim*o,k,a),mix(o*.6,1.,a));}else{float d=r-1.,o=.42*exp(-d*13.)+.2*exp(-d*3.6);o*=smoothstep(.62,.1,d);gl_FragColor=vec4(rim*o,o*.5);}}`,
+    dot: `precision highp float;uniform float m,e;varying vec3 n;varying float g;void main(){vec2 d=gl_PointCoord*2.-1.;d.y=-d.y;float r=length(n.xy);vec2 x=r>.001?n.xy/r:vec2(1,0);float a=dot(d,x)/max(n.z,.16),b=dot(d,vec2(-x.y,x.x)),l=length(vec2(a,b));if(m<.5){float o=smoothstep(1.,.72,l)*smoothstep(.02,.35,n.z);vec3 k=mix(vec3(.55,.42,1.),vec3(1.),min(g,1.));o*=.62+.38*min(g,1.);gl_FragColor=vec4(k*o,o);}else if(m<1.5){float o=(smoothstep(.36,.28,l)+.5*exp(-l*l*5.))*smoothstep(.0,.2,n.z)*e;o*=smoothstep(1.,.8,l);gl_FragColor=vec4(vec3(.95,.9,1.)*o,o*.6);}else{float f=fract(e),o=smoothstep(.09,.0,abs(l-f*.88))*(1.-f)*smoothstep(.0,.2,n.z);gl_FragColor=vec4(vec3(.55,.85,1.)*o,o*.4);}}`,
+    arc: `precision highp float;uniform float f,o,y;varying vec2 k;varying vec3 q;void main(){float hid=q.z<0.?smoothstep(.985,1.01,length(q.xy)):1.;float a=abs(k.y),core=smoothstep(.2,.1,a),glow=exp(-a*a*9.);vec3 c=mix(vec3(.9,.36,1.),vec3(.2,.8,1.),k.x);float gone=smoothstep(f+.004,f-.004,k.x);float line=o*(core*.95+glow*.4)*gone*smoothstep(0.,.02,k.x);float d=f-k.x,tail=d>0.?exp(-d*y):0.;float head=tail*(core+glow*.75)*step(f,1.25)*(1.-smoothstep(1.,1.25,f));gl_FragColor=vec4((c*line+mix(c,vec3(1.),.65*tail)*head*1.25)*hid,(line+head)*.35*hid);}`
+  };
+  let gl, P = {}, B = {}, raf = 0, near = false, last = 0, dead = false, k = 1, slow = 0, frames = 0;
+  let at = 0, clock = 0, yaw = 10, pitch = 14, vy = 0, vp = 0, free = 0, grip = null, wave = 0;
+  // Widok na trasę: jej środek w poziomie, a w pionie trochę niżej, żeby łuk wznosił się ku górze
+  const aim = r => { const [a, b, c, d] = r.ll; let dl = ((d - b + 540) % 360) - 180, m = r.a.map((v, i) => v + r.b[i]), n = Math.hypot(...m); const la = Math.asin(m[1] / n) / RAD, lo = Math.atan2(m[0], m[2]) / RAD; return [lo + (Math.abs(dl) > 60 ? 0 : 6), Math.max(-20, Math.min(34, la - 27))]; };
+  const lift = r => .1 + .16 * Math.acos(Math.min(1, r.a[0] * r.b[0] + r.a[1] * r.b[1] + r.a[2] * r.b[2]));
+  const rot = () => { const a = yaw * RAD, b = pitch * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b); return [ca, 0, -sa, -sa * sb, cb, -ca * sb, sa * cb, sb, ca * cb]; }; // wierszami
+  const turn = (R, p) => [0, 3, 6].map(i => R[i] * p[0] + R[i + 1] * p[1] + R[i + 2] * p[2]);
+  const init = () => {
+    gl = cv.getContext('webgl', {alpha: true, premultipliedAlpha: true, antialias: true}); if (!gl) return false;
+    for (const n in VS) { const pr = gl.createProgram(); for (const [ty, src] of [[gl.VERTEX_SHADER, 'precision highp float;' + VS[n]], [gl.FRAGMENT_SHADER, FS[n]]]) { const sh = gl.createShader(ty); gl.shaderSource(sh, src); gl.compileShader(sh); gl.attachShader(pr, sh); } gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return false; const u = {}; for (let i = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS); i--;) { const x = gl.getActiveUniform(pr, i).name; u[x] = gl.getUniformLocation(pr, x); } P[n] = {pr, u}; }
+    const buf = (n, a, w) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); B[n] = {b, w, n: a.length / w}; };
+    const bits = atob(LAND), dots = []; let j = 0;
+    for (let la = -56, r = 0; la < 84; la += 1.3, r++) { const n = Math.round(360 / 1.3 * Math.cos(la * RAD)); for (let i = 0; i < n; i++, j++) if (bits.charCodeAt(j >> 3) >> (j & 7) & 1) dots.push(...vec(la, -180 + (i + (r % 2 ? .5 : 0)) * 360 / n)); }
+    buf('tri', [-1, -1, 3, -1, -1, 3], 2); buf('land', dots, 3); buf('strip', Array.from({length: 97}, (_, i) => [i / 96, -1, i / 96, 1]).flat(), 2);
+    buf('town', [...more, ...main.flatMap(r => [r.a, r.b])].flat(), 3); buf('ends', main.flatMap(r => [...r.a, ...r.b]), 3);
+    gl.enableVertexAttribArray(0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); return true;
+  };
+  const use = (n, b) => { gl.useProgram(P[n].pr); gl.bindBuffer(gl.ARRAY_BUFFER, B[b].b); gl.vertexAttribPointer(0, B[b].w, gl.FLOAT, false, 0, 0); return P[n].u; };
+  const off = () => { dead = true; cancelAnimationFrame(raf); raf = 0; cv.classList.remove('on'); box.classList.add('flat'); };
+  const pick = n => { at = (n + main.length) % main.length; clock = 0; wave = 0; rows.forEach((b, i) => b.setAttribute('aria-pressed', i === at)); [0, 1].forEach(i => { pins[i].firstElementChild.textContent = rows[at].dataset.c.split('|')[i]; pins[i].lastElementChild.textContent = (i ? '+' : '−') + rows[at].querySelector('b').textContent; pins[i].classList.remove('on'); }); };
+  const FLY = 2.6, STAY = 3.4;
+  const draw = now => {
+    raf = 0; const gap = now - last, dt = Math.min(.05, gap / 1000 || 0), hush = calm(); last = now; const r = main[at], [ty, tp] = aim(r);
+    if (hush) { yaw = ty; pitch = tp; clock = 1 + FLY; wave = 0; }
+    else {
+      if (grip) free = 2.6;
+      else if (free > 0) { free -= dt; yaw += vy * dt; pitch = Math.max(-55, Math.min(55, pitch + vp * dt)); vy *= Math.exp(-dt * 2.6); vp *= Math.exp(-dt * 2.6); }
+      else { clock += dt; const d = ((ty + (clock - 3) * 1.6 - yaw + 540) % 360 + 360) % 360 - 180, e = 1 - Math.exp(-dt * 1.7 * Math.min(1, .25 + clock)); yaw += d * e; pitch += (tp - pitch) * e; }
+      side.forEach(x => { x.t += x.v * dt * 1.4; if (x.t > 1.7) x.t = -.15; });
+      if (clock > 1 + FLY) wave += dt * .42;
+      if (clock > 1 + FLY + STAY) return pick(at + 1), go();
+    }
+    const W = cv.clientWidth, H = cv.clientHeight, q = Math.min(Math.min(devicePixelRatio, 2), Math.sqrt(2600000 / (W * H))) * k, w = Math.round(W * q), h = Math.round(H * q); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const st = getComputedStyle(box), U = parseFloat(st.getPropertyValue('--r')) / 100 * W, X = parseFloat(st.getPropertyValue('--x')) / 100 * W, Y = parseFloat(st.getPropertyValue('--y')) / 100 * H, R = rot(), RT = [R[0], R[3], R[6], R[1], R[4], R[7], R[2], R[5], R[8]];
+    const f = Math.max(0, Math.min(1, (clock - 1) / FLY)), fly = f * f * (3 - 2 * f), end = clock - 1 - FLY, fade = hush ? 1 : 1 - Math.max(0, Math.min(1, (end - STAY + .7) / .6));
+    const std = u => { gl.uniform2f(u.s, w, h); gl.uniform2f(u.c, X * q, h - Y * q); gl.uniform1f(u.u, U * q); u.R && gl.uniformMatrix3fv(u.R, false, RT); };
+    gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    std(use('body', 'tri')); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    let u = use('dot', 'land'); std(u); gl.uniform1f(u.z, U * q * .0165); gl.uniform1f(u.m, 0); gl.uniform4f(u.w, ...r.b, wave); gl.uniform3f(u.h0, ...r.a); gl.uniform3f(u.h1, ...(f >= 1 ? r.b : r.a)); gl.drawArrays(gl.POINTS, 0, B.land.n);
+    u = use('arc', 'strip'); std(u); gl.uniform1f(u.b, Math.max(3.2, U * .0115) * q);
+    for (const x of side) { gl.uniform3f(u.A, ...x.a); gl.uniform3f(u.B, ...x.b); gl.uniform1f(u.l, lift(x)); gl.uniform1f(u.f, hush ? 1 : Math.max(0, x.t)); gl.uniform1f(u.o, hush ? .22 : .2 * Math.min(1, Math.max(0, 1.7 - x.t) * 2.5)); gl.uniform1f(u.y, 7); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 194); }
+    gl.uniform1f(u.b, Math.max(6, U * .02) * q); gl.uniform3f(u.A, ...r.a); gl.uniform3f(u.B, ...r.b); gl.uniform1f(u.l, lift(r)); gl.uniform1f(u.f, f >= 1 && !hush ? 1 + Math.min(.3, end * .6) : Math.max(.0001, fly)); gl.uniform1f(u.o, clock > 1 ? fade : 0); gl.uniform1f(u.y, 5); if (clock > 1) gl.drawArrays(gl.TRIANGLE_STRIP, 0, 194);
+    u = use('dot', 'town'); std(u); gl.uniform4f(u.w, 0, 1, 0, 0); gl.uniform1f(u.m, 1); gl.uniform1f(u.z, U * q * .042); gl.uniform1f(u.e, .7); gl.drawArrays(gl.POINTS, 0, B.town.n);
+    use('dot', 'ends'); gl.uniform1f(u.z, U * q * .07); gl.uniform1f(u.e, 1); gl.drawArrays(gl.POINTS, at * 2, f >= 1 ? 2 : 1);
+    if (!hush) { gl.uniform1f(u.m, 2); gl.uniform1f(u.z, U * q * .2); gl.uniform1f(u.e, now / 1700); gl.drawArrays(gl.POINTS, at * 2 + (f >= 1 ? 1 : 0), 1); }
+    // Podpisy przy miastach: każdy po zewnętrznej stronie trasy
+    const s = [r.a, r.b].map(p => turn(R, p)), left = s[0][0] < s[1][0];
+    pins.forEach((e, i) => { const wd = e.offsetWidth, L = i ? !left : left, x = X + s[i][0] * U + (L ? -wd - 14 : 14); e.classList.toggle('on', s[i][2] > .12 && (i ? f >= 1 : clock > .5) && fade > .5); e.style.transform = `translate(${Math.round(Math.max(8, Math.min(W - wd - 8, x)))}px,${Math.round(Y - s[i][1] * U + 8)}px)`; });
+    cv.classList.add('on');
+    if (++frames > 10 && gap < 1000) { slow += gap > 45 ? 1 : -.5; if (slow < 0) slow = 0; if (slow > 24) { slow = 0; k *= .7; if (k < .3) return off(); } }
+    if (near && !hush) raf = requestAnimationFrame(draw);
+  };
+  const go = () => { if (dead || raf || !near || document.hidden) return; if (!gl && !init()) return off(); last = performance.now(); frames = 0; raf = requestAnimationFrame(draw); };
+  rows.forEach((b, n) => b.addEventListener('click', () => { free = 0; pick(n); go(); }));
+  cv.addEventListener('pointerdown', e => { if (calm() || e.button) return; grip = [e.clientX, e.clientY, performance.now()]; vy = vp = 0; cv.setPointerCapture(e.pointerId); cv.classList.add('grip'); });
+  cv.addEventListener('pointermove', e => { if (!grip) return; const n = performance.now(), g = 57 / (parseFloat(getComputedStyle(box).getPropertyValue('--r')) / 100 * cv.clientWidth), dx = -(e.clientX - grip[0]) * g, dy = e.pointerType === 'touch' ? 0 : (e.clientY - grip[1]) * g, s = Math.max(.008, (n - grip[2]) / 1000); yaw += dx; pitch = Math.max(-55, Math.min(55, pitch + dy)); vy = vy * .5 + dx / s * .5; vp = vp * .5 + dy / s * .5; grip = [e.clientX, e.clientY, n]; });
+  for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { grip = null; cv.classList.remove('grip'); });
+  new IntersectionObserver(([x]) => { near = x.isIntersecting; if (near) go(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(box);
+  cv.addEventListener('webglcontextlost', off); document.addEventListener('visibilitychange', go); addEventListener('resize', go); still.addEventListener('click', go);
+  pick(0);
+}
+
 // Podgląd (GitHub Pages albo własny komputer): formularze pokazują wynik, ale niczego nie wysyłają
 const preview = !location.hostname || /github\.io$|localhost|^127\./.test(location.hostname);
 const post = async (url, data) => { const r = await fetch(url, {method: 'POST', body: data}); let j = {}; try { j = await r.json(); } catch {} if (!r.ok) throw j.error || 'fail'; return j; };

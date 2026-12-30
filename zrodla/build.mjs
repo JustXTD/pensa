@@ -3,6 +3,7 @@ import {T, UI} from './tresc.mjs';
 import {M} from './tresc-wiecej.mjs';
 import {N} from './tresc-nowe.mjs';
 import {A} from './tresc-ai.mjs';
+import {K} from './tresc-konto.mjs';
 import {writeFileSync, mkdirSync, existsSync, copyFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -10,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 // Wpisz domenę (np. 'https://pensapay.com'), a powstaną sitemap.xml i odnośniki językowe dla Google.
 const SITE = '';
 
-for (const X of [M, N, A]) for (const k in X) { if (T[k]) throw new Error('Klucz jest w dwóch plikach: ' + k); T[k] = X[k]; }
+for (const X of [M, N, A, K]) for (const k in X) { if (T[k]) throw new Error('Klucz jest w dwóch plikach: ' + k); T[k] = X[k]; }
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, existsSync(join(HERE, '../pensa')) ? '../pensa' : '..'); // w repozytorium strona leży piętro wyżej
@@ -146,6 +147,13 @@ ${call}`;
   const opener = () => { const [h, p, c] = HERO[name]; return `<section class="hero p-${PIC[name]} ${c}">${live3d(PIC[name], 'fetchpriority="high"', true)}<div class="wrap"><div class="say"><h1>${t(h)}</h1><p>${t(p)}</p><div class="acts">${btn(home('waitlist'), 'join', c.includes('dark') ? 'white' : 'ink')}</div>${name === 'crypto' || SUBS.includes(name) ? `<small>${t('risk')}</small>` : `<small>${t('prep')}</small>`}</div></div></section>`; };
   const scene = (n, h, p, c, extra = '') => `<section class="scene ${c}" id="${n}"><div class="clip p-${PIC[n]}">${live3d(PIC[n], 'loading="lazy"')}<div class="wrap"><div class="say"><h2>${t(h)}</h2><p>${t(p)}</p>${btn(href(n), 'more', c.includes('dark') ? 'white' : 'ink')}${extra}</div></div></div></section>`;
 
+  // Globus: trasa to współrzędne obu miast, podpis to ich nazwy
+  const TOWN = {waw: [52.23, 21.01], lis: [38.72, -9.14], lon: [51.5, -.13], rix: [56.95, 24.11], nyc: [40.71, -74], ber: [52.52, 13.4], sin: [1.35, 103.8], tyo: [35.68, 139.7], ath: [37.98, 23.73]};
+  const globe = () => `<section class="world dark" id="world"><div class="wrap"><div class="say"><h2>${t('gl_h')}</h2><p>${t('gl_p')}</p>
+  <div class="routes" role="group" aria-label="${t('gl_l')}">${[['lon', 'waw', 120, 1], ['rix', 'lis', 650, 2], ['waw', 'nyc', 90, 3], ['ber', 'sin', 1200, 4], ['tyo', 'ath', 215, 5]].map(([x, y, v, k], n) => `<button type="button" aria-pressed="${!n}" data-r="${[...TOWN[x], ...TOWN[y]]}" data-c="${t('g_' + x)}|${t('g_' + y)}"><span>${t('g_' + x)}<i aria-hidden="true"></i>${t('g_' + y)}</span><small>${t('gl_' + k)}</small><b>${eur(v)}</b></button>`).join('')}</div>
+  ${btn(href('send'), 'more', 'white')}<small class="fine">${t('gl_n')}</small></div></div>
+  <div class="globe" id="globe"><canvas role="img" aria-label="${t('gl_a')}"></canvas>${'<div class="pin" aria-hidden="true"><span></span><b></b></div>'.repeat(2)}</div></section>`;
+
   const body = {
     home: () => `<section class="reel dark" id="film"><picture><source media="(max-width:600px) and (max-aspect-ratio:4/5)" srcset="${a(`film/start-${L[i]}-m.webp`)}"><img src="${a(`film/start-${L[i]}.webp`)}" alt="" width="1920" height="1080" fetchpriority="high"></picture><video id="video" muted loop playsinline preload="none" aria-label="${t('n_film')}" data-src="${a(`film/start-${L[i]}.mp4`)}" data-m="${a(`film/start-${L[i]}-m.mp4`)}" data-av1></video>
 <div class="wrap">${btn('#waitlist', 'join', 'white')}<small>${t('prep')} ${t('risk')} ${t('sample')}.</small><button id="roll" class="rnd" aria-label="${t('n_film')}" title="${t('n_film')}" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="off" d="M8 5.5v13l11-6.5z" fill="currentColor"/><path class="onn" d="M8.5 6v12m7-12v12"/></svg></button><button id="sound" class="rnd" aria-pressed="false" aria-label="${t('fi_snd')}" title="${t('fi_snd')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="off" d="m16 9.5 5 5m0-5-5 5"/><path class="onn" d="M15.5 9a4.2 4.2 0 0 1 0 6m2.6-8.6a8 8 0 0 1 0 11.2"/></svg></button></div></section>
@@ -155,6 +163,7 @@ ${call}`;
 ${day()}
 ${scene('card', 'hc_h', 'hc_p', 'mid dark')}
 ${scene('travel', 'ht_h', 'ht_p', 'side light')}
+${globe()}
 ${scene('live', 'hl_h', 'hl_p', 'side light')}
 ${scene('crypto', 'hk_h', 'hk_p', 'mid dark', `<small>${t('risk')}</small>`)}
 ${when('wh_h', 'wh', 5)}
