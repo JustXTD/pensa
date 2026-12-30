@@ -4,6 +4,9 @@ import {M} from './tresc-wiecej.mjs';
 import {N} from './tresc-nowe.mjs';
 import {A} from './tresc-ai.mjs';
 import {K} from './tresc-konto.mjs';
+import {P} from './tresc-podstrony.mjs';
+import {ART} from './poradnik.mjs';
+import {CENY} from './cennik.mjs';
 import {writeFileSync, mkdirSync, existsSync, copyFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -11,7 +14,7 @@ import {fileURLToPath} from 'node:url';
 // Wpisz domenę (np. 'https://pensapay.com'), a powstaną sitemap.xml i odnośniki językowe dla Google.
 const SITE = '';
 
-for (const X of [M, N, A, K]) for (const k in X) { if (T[k]) throw new Error('Klucz jest w dwóch plikach: ' + k); T[k] = X[k]; }
+for (const X of [M, N, A, K, P, Object.fromEntries(ART.flatMap(x => [["t_" + x.id, x.title], ["d_" + x.id, x.desc]]))]) for (const k in X) { if (T[k]) throw new Error('Klucz jest w dwóch plikach: ' + k); T[k] = X[k]; }
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = join(HERE, existsSync(join(HERE, '../pensa')) ? '../pensa' : '..'); // w repozytorium strona leży piętro wyżej
@@ -32,7 +35,13 @@ const FILES = {
   crowd: ['crowdfunding.html', 'pl/crowdfunding.html', 'lv/kolektiva-finansesana.html'],
   steps: ['roadmap.html', 'pl/etapy.html', 'lv/posmi.html'],
   about: ['about.html', 'pl/o-nas.html', 'lv/par-mums.html'],
-  safe: ['security.html', 'pl/bezpieczenstwo.html', 'lv/drosiba.html']
+  safe: ['security.html', 'pl/bezpieczenstwo.html', 'lv/drosiba.html'],
+  acc: ['account.html', 'pl/konto.html', 'lv/konts.html'],
+  firm: ['business.html', 'pl/dla-firm.html', 'lv/uznemumiem.html'],
+  price: ['pricing.html', 'pl/cennik.html', 'lv/cenas.html'],
+  guide: ['guide.html', 'pl/poradnik.html', 'lv/celvedis.html'],
+  ...Object.fromEntries(ART.map(x => [x.id, x.files])),
+  help: ['help.html', 'pl/pomoc.html', 'lv/palidziba.html'] // zawsze ostatnia: zbiera pytania ze wszystkich podstron
 };
 const LOOP = ['metal', 'krypto', 'razem']; // sceny zapętlone bez cięcia
 const PIC = {home: 'hero', card: 'metal', travel: 'walizka', live: 'studio', crypto: 'monety', wallet: 'hero', pay: 'krypto', about: 'razem'};
@@ -43,7 +52,9 @@ const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&
 const tidy = (s, i) => i === 1 ? s.replace(/(^|[\s\u00a0(])([aiouwzAIOUWZ]) /g, '$1$2\u00a0').replace(/(\d) (?=\d{3}|€|zł|USDC|EURC|dni)/g, '$1\u00a0') : i ? s.replace(/(\d) (?=\d{3}|€|zł|USDC|EURC)/g, '$1\u00a0') : s;
 
 for (const [k, v] of Object.entries(T)) if (v.length !== 3 || v.some(x => !x)) throw new Error('Brak tłumaczenia: ' + k);
-const used = new Set();
+const used = new Set(), ASK = [{}, {}, {}];
+// Podstrony pod „O nas” w menu
+const INFO = ['price', 'help', 'guide', 'steps', 'safe'];
 
 function page(name, i) {
   const t = k => { if (!T[k]) throw new Error('Nieznany klucz: ' + k); used.add(k); return esc(tidy(T[k][i], i)); };
@@ -57,7 +68,9 @@ function page(name, i) {
   const btn = (h, k, c = '') => `<a class="btn ${c}" href="${h}">${t(k)}</a>`;
   const other = l => (i ? '../' : '') + FILES[name][l];
 
-  const nav = `<a class="nai" href="${href('ai')}"${name === 'ai' ? ' aria-current="page"' : ''}>${t('n_ai')}</a><a href="${href('card')}"${name === 'card' ? ' aria-current="page"' : ''}>${t('n_card')}</a><a href="${href('travel')}"${name === 'travel' ? ' aria-current="page"' : ''}>${t('n_travel')}</a><a href="${href('live')}"${name === 'live' ? ' aria-current="page"' : ''}>${t('n_live')}</a><div class="has"><a href="${href('crypto')}"${name === 'crypto' ? ' aria-current="page"' : SUBS.includes(name) ? ' class="cur"' : ''}>${t('n_crypto')}</a><button type="button" id="more" aria-expanded="false" aria-controls="drop" aria-label="${t('a_sub')}"></button><div class="drop" id="drop">${SUBS.map(k => `<a href="${href(k)}"${name === k ? ' aria-current="page"' : ''}>${t('m_' + k)}</a>`).join('')}</div></div><a href="${href('steps')}"${name === 'steps' ? ' aria-current="page"' : ''}>${t('n_steps')}</a><a href="${href('about')}"${name === 'about' ? ' aria-current="page"' : ''}>${t('n_about')}</a>`;
+  const now = k => name === k ? ' aria-current="page"' : '', one = (k, l = 'n_' + k, c = '') => `<a${c} href="${href(k)}"${now(k)}>${t(l)}</a>`;
+  const deep = INFO.includes(name) || /^g\d/.test(name), fold = (k, sub, lab, n) => `<div class="has"><a href="${href(k)}"${now(k) || ((n ? deep : SUBS.includes(name)) ? ' class="cur"' : '')}>${t('n_' + k)}</a><button type="button" aria-expanded="false" aria-controls="drop${n}" aria-label="${t(lab)}"></button><div class="drop" id="drop${n}">${sub}</div></div>`;
+  const nav = one('ai', 'n_ai', ' class="nai"') + one('acc') + one('card') + one('travel') + one('live') + fold('crypto', SUBS.map(k => one(k, 'm_' + k)).join(''), 'a_sub', 0) + one('firm') + fold('about', INFO.map(k => one(k)).join(''), 'a_sub2', 1);
   const top = `<a class="skip" href="#main">${t('skip')}</a>
 <!-- Gdy będą linki do App Store i Google Play, podmień tu href i usuń etykietę. -->
 <a class="getapp" href="${home('waitlist')}"><b>${t('app_h')}</b><span>${t('app_s')}</span></a>
@@ -69,7 +82,7 @@ function page(name, i) {
   <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="${t('a_menu')}"><i></i><i></i></button>
 </div></header>`;
 
-  const faq = (pairs, h = 'fa_h') => `<section class="faq" id="faq"><div class="wrap"><h2>${t(h)}</h2><div>${pairs.map(([q, p], n) => `<details${n ? '' : ' open'}><summary>${t(q)}</summary><p>${t(p)}</p></details>`).join('')}</div></div></section>`;
+  const faq = (pairs, h = 'fa_h') => (ASK[i][name] = pairs) && `<section class="faq" id="faq"><div class="wrap"><h2>${t(h)}</h2><div>${pairs.map(([q, p], n) => `<details${n ? '' : ' open'}><summary>${t(q)}</summary><p>${t(p)}</p></details>`).join('')}</div></div></section>`;
   // Lista do wyboru z ilustracją (firmy, potwierdzenia)
   const pick = (list, c = '') => `<div class="pick ${c}"><div class="show" aria-hidden="true">${list.map(([, v], n) => `<div class="view${n ? '' : ' on'}">${v}</div>`).join('')}</div><div class="opts">${list.map(([k, , p = k + 'p'], n) => `<div class="opt${n ? '' : ' on'}"><h3><button type="button" aria-expanded="${!n}">${t(k)}</button></h3><div class="fold"><p>${t(p)}</p></div></div>`).join('')}</div></div>`;
   const eur = n => { const s = String(n).replace('.', i ? ',' : '.').replace(/(\d)(?=\d{3}(?:[.,]\d\d)?$)/, i ? '$1\u00a0' : '$1,'); return i ? s + '\u00a0€' : '€' + s; }, num = n => eur(n).replace(/[€]|\u00a0€/g, '').trim();
@@ -82,7 +95,7 @@ function page(name, i) {
   const when = (h, k, n = 3, c = '') => `<section class="when ${c}"><div class="wrap"><h2>${t(h)}</h2><dl>${Array.from({length: n}, (_, j) => `<div class="rise"><dt>${t(k + (j + 1))}</dt><dd>${t(k + (j + 1) + 'p')}</dd></div>`).join('')}</dl></div></section>`;
   const HERO = {
     card: ['c_h', 'c_p', 'mid dark'], travel: ['t_h', 't_p', 'side light'], live: ['v_h', 'v_p', 'side light'], crypto: ['kw_h', 'kw_p', 'mid dark'],
-    wallet: ['ww_h', 'ww_p', 'side dark'], pay: ['k_h', 'k_p', 'mid dark'], xch: ['x_h', 'x_p', 'vio'], biz: ['kb_h', 'kb_p', 'vio'], send: ['kr_h', 'kr_p', 'night'], proof: ['kp_h', 'kp_p', 'pale'], steps: ['e_h', 'e_p', 'night'], about: ['ab_h', 'ab_p', 'side dark'], safe: ['bz_h', 'bz_p', 'night'], crowd: ['cr_h', 'cr_p', 'vio'], ai: ['au_h', 'au_p', '']
+    wallet: ['ww_h', 'ww_p', 'side dark'], pay: ['k_h', 'k_p', 'mid dark'], xch: ['x_h', 'x_p', 'vio'], biz: ['kb_h', 'kb_p', 'vio'], send: ['kr_h', 'kr_p', 'night'], proof: ['kp_h', 'kp_p', 'pale'], steps: ['e_h', 'e_p', 'night'], about: ['ab_h', 'ab_p', 'side dark'], safe: ['bz_h', 'bz_p', 'night'], crowd: ['cr_h', 'cr_p', 'vio'], firm: ['fm_h', 'fm_p', 'vio'], price: ['cn_h', 'cn_p', 'pale'], guide: ['pg_h', 'pg_p', 'night'], ai: ['au_h', 'au_p', '']
   };
   const TILE = {card: ['n_card', 'c1p'], travel: ['n_travel', 'ht_p'], live: ['n_live', 'hl_p'], crypto: ['n_crypto', 'hk_p']};
   const call = `<section class="call"><div class="wrap"><h2>${t('wa_h')}</h2>${btn(home('waitlist'), 'join', 'white')}</div></section>`;
@@ -143,7 +156,7 @@ ${call}`;
     <div class="face end"><p class="trail" aria-hidden="true"></p><h3 tabindex="-1">${t('ve_' + (f + 1))}</h3><div class="sheet">${ENDS[f]()}<footer><small>${t('ve_n')}</small><button type="button" class="redo">${t('ve_r')}</button></footer></div></div></div>`).join('')}</div>
   <div class="type" tabindex="-1"><p data-wait="${t('ve_w')}">${t(FLOWS[0][0])}</p><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.500 11.500L12 5l6.500 6.500"/></svg></i></div>
   <div class="asks" role="group" aria-label="${t('ai_t')}">${FLOWS.map(([k], n) => `<button type="button" aria-pressed="${!n}">${t(k)}</button>`).join('')}</div></div>`;
-  const intro = (more = '') => { const [h, p, c] = HERO[name]; return `<section class="intro ${c}"><div class="wrap"><h1>${t(h)}</h1><div><p>${t(p)}</p><div class="acts">${btn(home('waitlist'), 'join', c === 'pale' ? 'ink' : 'white')}</div></div>${more}<small>${t('prep')}${name === 'crowd' ? ' ' + t('cr_n') : ['steps', 'safe'].includes(name) ? '' : ' ' + t('risk')}</small></div></section>`; };
+  const intro = (more = '') => { const [h, p, c] = HERO[name]; return `<section class="intro ${c}"><div class="wrap"><h1>${t(h)}</h1><div><p>${t(p)}</p><div class="acts">${btn(home('waitlist'), 'join', c === 'pale' ? 'ink' : 'white')}</div></div>${more}<small>${t('prep')}${name === 'crowd' ? ' ' + t('cr_n') : ['steps', 'safe', 'firm', 'price', 'guide'].includes(name) ? '' : ' ' + t('risk')}</small></div></section>`; };
   const opener = () => { const [h, p, c] = HERO[name]; return `<section class="hero p-${PIC[name]} ${c}">${live3d(PIC[name], 'fetchpriority="high"', true)}<div class="wrap"><div class="say"><h1>${t(h)}</h1><p>${t(p)}</p><div class="acts">${btn(home('waitlist'), 'join', c.includes('dark') ? 'white' : 'ink')}</div>${name === 'crypto' || SUBS.includes(name) ? `<small>${t('risk')}</small>` : `<small>${t('prep')}</small>`}</div></div></section>`; };
   const scene = (n, h, p, c, extra = '') => `<section class="scene ${c}" id="${n}"><div class="clip p-${PIC[n]}">${live3d(PIC[n], 'loading="lazy"')}<div class="wrap"><div class="say"><h2>${t(h)}</h2><p>${t(p)}</p>${btn(href(n), 'more', c.includes('dark') ? 'white' : 'ink')}${extra}</div></div></div></section>`;
 
@@ -151,7 +164,7 @@ ${call}`;
   const TOWN = {waw: [52.23, 21.01], lis: [38.72, -9.14], lon: [51.5, -.13], rix: [56.95, 24.11], nyc: [40.71, -74], ber: [52.52, 13.4], sin: [1.35, 103.8], tyo: [35.68, 139.7], ath: [37.98, 23.73]};
   const globe = () => `<section class="world dark" id="world"><div class="wrap"><div class="say"><h2>${t('gl_h')}</h2><p>${t('gl_p')}</p>
   <div class="routes" role="group" aria-label="${t('gl_l')}">${[['lon', 'waw', 120, 1], ['rix', 'lis', 650, 2], ['waw', 'nyc', 90, 3], ['ber', 'sin', 1200, 4], ['tyo', 'ath', 215, 5]].map(([x, y, v, k], n) => `<button type="button" aria-pressed="${!n}" data-r="${[...TOWN[x], ...TOWN[y]]}" data-c="${t('g_' + x)}|${t('g_' + y)}"><span>${t('g_' + x)}<i aria-hidden="true"></i>${t('g_' + y)}</span><small>${t('gl_' + k)}</small><b>${eur(v)}</b></button>`).join('')}</div>
-  ${btn(href('send'), 'more', 'white')}<small class="fine">${t('gl_n')}</small></div></div>
+  ${btn(href('acc'), 'more', 'white')}<small class="fine">${t('gl_n')}</small></div></div>
   <div class="globe" id="globe"><canvas role="img" aria-label="${t('gl_a')}"></canvas>${'<div class="pin" aria-hidden="true"><span></span><b></b></div>'.repeat(2)}</div></section>`;
 
   const body = {
@@ -269,6 +282,50 @@ ${flow('bs_h', 'bs')}${cmp('bv_h', 'bv_', 3, t('bv_a'), t('bv_b'))}${when('sc_x'
     ai: () => `<section class="minds dark"><div class="wrap"><h1>${t('au_h')}</h1><p>${t('au_p')}</p>${mind()}<div class="acts">${btn(home('waitlist'), 'join', 'white')}</div><small>${t('au_n')}</small></div></section>
 <section class="talkhero dark"><i class="glow" aria-hidden="true"></i><div class="wrap"><div class="say"><h2>${t('ac_h')}</h2><p>${t('ac_p')}</p></div>${chat(true)}</div></section>`,
 
+    acc: () => { const tick2 = '<svg class="tick" viewBox="0 0 40 40"><path d="m11 21 6.5 6.5L30 14"/></svg>', row = (k, v, c = '') => `<li class="${c}"><span>${t(k)}</span><b>${v}</b></li>`; return `<section class="acct dark"><div class="wrap"><div class="say"><h1>${t('kt_h')}</h1><p>${t('kt_p')}</p><div class="acts">${btn(home('waitlist'), 'join', 'white')}</div>
+  <div class="tabs" role="group" aria-label="${t('kt_t')}">${[1, 2, 3, 4, 5].map(n => `<button type="button" aria-pressed="${n === 1}">${t('kt_' + n)}</button>`).join('')}</div><small>${t('prep')} ${t('sample')}.</small></div>
+  <div class="tel" aria-hidden="true"><div class="glass">
+    <div class="sc ph1 on"><span>${t('kt_bal')}</span><strong>${eur('1840.20')}</strong><div class="quick"><i class="q1"></i><i class="q2"></i><i class="q3"></i></div><div class="nr"><span>${t('kt_nr')}</span><b><i>LV00 PNSA 0000</i><i>0000 0000 0</i></b><em>${t('kt_cp')}</em></div></div>
+    <div class="sc ph2"><span>${t('kt_to')}</span><div class="who"><i>M</i><b>Marta</b></div><strong class="big">${eur(120)}</strong><ul class="way3">${['f', 'c', 's'].map((k, n) => `<li class="${n ? '' : 'me'}">${t('kt_' + k)}</li>`).join('')}</ul><div class="done">${tick2}<b>${t('kt_ok')}</b></div></div>
+    <div class="sc ph3"><div class="note"><i></i><span>${t('kt_in')}</span><b>+${eur(500)}</b></div><span>${t('kt_bal')}</span><strong class="was">${eur('1840.20')}</strong><strong class="is">${eur('2340.20')}</strong><div class="bars">${[38, 52, 30, 64, 46, 92].map(h => `<i style="--h:${h}%"></i>`).join('')}</div></div>
+    <div class="sc ph4"><b class="ttl">${t('kt_4')}</b><p class="find"><span>${t('kt_q')}</span></p><ul>${row('kt_l1', '−' + eur(312), 'me')}${row('kt_l3', '−' + eur('1.50'))}${row('kt_l2', '+' + eur(200), 'me')}${row('kt_l4', '−' + eur(64))}</ul></div>
+    <div class="sc ph5"><b class="ttl">${t('kt_5')}</b><ul class="cash">${[['kt_e1', '1 240,00 €', '€1,240.00'], ['kt_e2', '860,00 zł', '860.00 zł'], ['kt_e3', '140,00 £', '£140.00'], ['kt_e4', '95,00 $', '$95.00']].map(([k, a1, b1]) => `<li><span>${t(k)}</span><b>${esc(tidy((i ? a1 : b1).replace(/ (?=[^\d]*$)/, '\u00a0'), i))}</b></li>`).join('')}</ul></div>
+  </div></div></div></section>
+${trio(['ka1', 'ka2', 'ka3'])}
+<section class="demo routing"><div class="wrap"><div class="head"><h2>${t('kr3_h')}</h2><p>${t('kr3_p')}</p></div>${pick([
+  ['kt_f', `<div class="slip"><span>${t('kt_to')}: Marta</span><b>${eur(200)}</b><div class="rail fast"><u></u><i></i><u></u></div><em>${t('kt_f')}</em></div>`, 'kt_fp'],
+  ['kt_c', `<div class="slip"><span>${t('kt_to')}: Marta</span><b>${eur(200)}</b><div class="rail no"><u></u><u></u><u></u><u></u></div><div class="rail"><u></u><i></i><u></u></div><div class="rail no"><u></u><u></u><u></u></div><em>${t('kt_c')}</em></div>`, 'kt_cp2'],
+  ['kt_s', `<div class="slip"><span>${t('kt_to')}: Marta</span><b>${eur(200)}</b><div class="rail slow"><u></u><i></i><u></u><u></u></div><em>${t('kt_s')}</em></div>`, 'kt_sp']], 'flip')}</div></section>
+${flow('ko_h', 'ko')}${when('ku_h', 'ku', 3, 'ink')}${faq([['kq3a', 'kq3ap'], ['kq2a', 'kq2ap'], ['kq1a', 'kq1ap'], ['f7', 'f7p'], ['f2', 'f2p'], ['f4', 'f4p']])}${links('mo_h', [[href('card'), 'n_card', 'c1p'], [href('price'), 'n_price', 'd_price'], [href('safe'), 'n_safe', 'mo2p']])}${call}`; },
+
+    firm: () => `${intro()}
+<section class="demo linker" id="linker"><div class="wrap"><div class="head"><h2>${t('fl_h')}</h2><p>${t('fl_p')}</p></div>
+  <div class="two"><div class="make"><label for="lwhat">${t('fl_w')}</label><input id="lwhat" maxlength="34" autocomplete="off" value="${t('fl_d')}"><label for="lsum">${t('fl_a')}</label><input id="lsum" inputmode="decimal" maxlength="8" autocomplete="off" value="48">
+    <div class="till2" aria-live="polite"><span>${t('fl_y')}</span><b id="lgot" data-0="${t('fl_e')}">${t('fl_e')}</b></div></div>
+  <div class="paper"><div class="slip"><span>${t('fl_s')}</span><b id="lbig">${eur(48)}</b><p><span id="lname">${t('fl_d')}</span></p>${qr()}<button class="btn" type="button" id="lpay" data-0="${t('fl_b')}" data-1="${t('fl_r')}">${t('fl_b')}</button><div class="done">${tick}<strong>${t('fl_ok')}</strong></div></div></div></div><small>${t('fl_n')}</small></div></section>
+<section class="demo tools"><div class="wrap"><h2 class="lead2">${t('fw_h')}</h2>${pick([
+  ['fw1', `<div class="slip"><span>${t('ki_pay')}</span><b>${eur(48)}</b><p><span>${t('fl_d')}</span></p><em>${t('fl_b')}</em></div>`],
+  ['fw2', `<div class="handy"><u></u><u></u><u></u><b>${eur('4.20')}</b><svg viewBox="0 0 40 40"><path d="M13 14a11 11 0 0 1 0 12m6-16a18 18 0 0 1 0 20m6-24a25 25 0 0 1 0 28"/></svg><span>${t('ki_tap')}</span></div>`],
+  ['fw3', `<div class="slip"><span>${t('fl_s')}</span>${qr()}</div>`],
+  ['fw4', `<div class="slip doc"><span>${t('ki_inv')}</span><s></s><s></s><s></s><p><span>${t('ki_sum')}</span><strong>${eur(1200)}</strong></p><em>${t('fl_b')}</em></div>`],
+  ['fw5', `<div class="tv mini2"><img src="${a('img/wazon.webp')}" width="900" height="1350" alt="" loading="lazy"><b class="pill">LIVE</b><div class="buybar"><div><b>${t('vase')}</b><span>${eur(48)}</span></div><i class="btn">${t('buy')}</i></div></div>`]])}<small>${t('sample')}</small></div></section>
+${flow('ff_h', 'ff')}${when('fu_h', 'fu', 4, 'ink')}${faq([['fq1', 'fq1p'], ['fq2', 'fq2p'], ['fq3', 'fq3p'], ['fq4', 'fq4p'], ['f4', 'f4p']])}${links('mo_h', [[href('live'), 'n_live', 'hl_p'], [href('biz'), 'n_crypto', 'kb_p'], [home('partners'), 'n_part', 'mo4p']])}${call}`,
+
+    price: () => `${intro()}
+<section class="demo prices"><div class="wrap"><div class="bill2"><div class="slip" aria-hidden="true"><p><span>${t('cn_y')}</span><strong>${eur(200)}</strong></p><p class="fee"><span>${t('cn_o')}</span><i></i></p><p><span>${t('cn_g')}</span><i></i></p><em>${t('cn_c')}</em></div></div>
+  <div><h2>${t('ce_h')}</h2><dl>${Object.keys(CENY).map(k => `<div class="rise"><dt>${t(k)}</dt><dd>${t(k + 'p')}</dd><dd class="${CENY[k] ? 'is' : ''}">${CENY[k] ? esc(tidy(CENY[k][i], i)) : t('ce_n')}</dd></div>`).join('')}</dl></div></div></section>
+<section class="demo tools"><div class="wrap"><h2>${t('cp_h')}</h2></div></section>${trio(['cp1', 'cp2', 'cp3'])}<div class="gap"></div>${faq([['nq1', 'nq1p'], ['nq2', 'nq2p'], ['nq3', 'nq3p']])}${links('mo_h', [[href('acc'), 'n_acc', 'd_acc'], [href('firm'), 'n_firm', 'd_firm'], [href('help'), 'n_help', 'd_help']])}${call}`,
+
+    guide: () => `${intro()}
+<section class="demo paths shelf"><div class="wrap"><nav aria-label="${t('n_guide')}">${ART.map(x => `<a class="rise" href="${href(x.id)}"><b>${t('t_' + x.id)}</b><span>${t('d_' + x.id)}</span><i aria-hidden="true"></i></a>`).join('')}</nav></div></section>${call}`,
+
+    help: () => { const seen = new Set(), G = [['home', 'hp_g'], ['acc', 'n_acc'], ['card', 'n_card'], ['travel', 'n_travel'], ['live', 'n_live'], ['firm', 'n_firm'], ['price', 'n_price'], ['safe', 'n_safe'], ['crypto', 'n_crypto'], ...SUBS.map(k => [k, 'm_' + k]), ['crowd', 'l4'], ['steps', 'n_steps']].map(([k, h]) => [k, h, ASK[i][k].filter(([q]) => !seen.has(T[q][i]) && seen.add(T[q][i]))]).filter(g => g[2].length); return `<section class="ask2 dark"><div class="wrap"><h1>${t('hp_h')}</h1><form role="search" onsubmit="return false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zm5-1.500L20 20"/></svg><input id="hq" type="search" autocomplete="off" aria-label="${t('hp_l')}" placeholder="${t('hp_e')}"></form><p id="hn" role="status" data-n="${t('hp_n')}"></p></div></section>
+<section class="answers" id="answers"><div class="wrap"><nav aria-label="${t('n_help')}">${G.map(([k, h]) => `<a href="#q-${k}">${t(h)}</a>`).join('')}</nav><div>${G.map(([k, h, qs]) => `<section id="q-${k}"><h2>${k === 'home' || !SUBS.includes(k) ? t(h) : t('n_crypto') + ': ' + t(h)}</h2>${qs.map(([q, p]) => `<details><summary>${t(q)}</summary><p>${t(p)}</p></details>`).join('')}</section>`).join('')}<p class="none" id="h0" hidden>${t('hp_0')}</p><p class="acts">${btn(home('partners'), 'hp_w', 'ink')}</p></div></div></section>${call}`; },
+
+    ...Object.fromEntries(ART.map((x, n) => [x.id, () => { let ul = false; const out = x.body[i].split('\n').map(l => { const li = l.startsWith('- '), h = esc(tidy(l.replace(/^[-#!] /, ''), i)), pre = li && !ul ? '<ul>' : !li && ul ? '</ul>' : ''; ul = li; return pre + (li ? `<li>${h}</li>` : l[0] === '#' ? `<h2>${h}</h2>` : l[0] === '!' ? `<p class="callout">${h}</p>` : `<p>${h}</p>`); }).join('') + (ul ? '</ul>' : '');
+      return `<article class="art"><header><div class="wrap"><a class="back" href="${href('guide')}">${t('n_guide')}</a><h1>${t('t_' + x.id)}</h1><p>${t('d_' + x.id)}</p></div></header><div class="wrap prose">${out}<small>${t('pg_d')}</small></div></article>
+${links('pg_o', [1, 2, 3].map(k => ART[(n + k) % ART.length]).map(y => [href(y.id), 't_' + y.id, 'd_' + y.id]).concat([[href(x.to), 'n_' + x.to, {travel: 'ht_p', acc: 'd_acc', card: 'c1p', safe: 'mo2p'}[x.to]]]))}${call}`; }])),
+
     crowd: () => `${intro(fund())}
 <section class="demo tools"><div class="wrap"><h2>${t('cu_h')}</h2></div></section>${trio(['cu1', 'cu2', 'cu3'])}<div class="gap"></div>
 ${flow('cs_h', 'cs')}${cmp('cd2_h', 'cd2_', 3, t('cd2_a'), t('l4'))}${when('cz_h', 'cz', 3, 'ink')}${faq([['gq1', 'gq1p'], ['gq2', 'gq2p'], ['gq3', 'gq3p'], ['gq4', 'gq4p']])}${links('mo_h', [[href('live'), 'n_live', 'hl_p'], [href('safe'), 'n_safe', 'mo2p'], [href('steps'), 'n_steps', 'mo1p']])}${call}`,
@@ -305,7 +362,7 @@ ${body}
 </main>
 <footer><div class="wrap">
   <img class="flogo" src="${a('logo-full.png')}" width="1227" height="295" alt="PensaPay" loading="lazy">
-  <nav aria-label="${t('a_foot')}"><div><h4>${t('ft_p')}</h4><a href="${href('ai')}">${t('n_ai')}</a><a href="${href('card')}">${t('n_card')}</a><a href="${href('travel')}">${t('n_travel')}</a><a href="${href('live')}">${t('n_live')}</a><a href="${href('crowd')}">${t('l4')}</a></div><div><h4><a href="${href('crypto')}">${t('n_crypto')}</a></h4>${SUBS.map(k => `<a href="${href(k)}">${t('m_' + k)}</a>`).join('')}</div><div><h4>${t('ft_c')}</h4><a href="${home('waitlist')}">${t('join')}</a><a href="${href('about')}">${t('n_about')}</a><a href="${href('safe')}">${t('n_safe')}</a><a href="${home('licences')}">${t('n_lic')}</a><a href="${href('steps')}">${t('n_steps')}</a><a href="${home('partners')}">${t('n_part')}</a><a href="${home('faq')}">${t('n_faq')}</a><a href="${home('film')}">${t('n_film')}</a></div></nav>
+  <nav aria-label="${t('a_foot')}"><div><h4>${t('ft_p')}</h4><a href="${href('ai')}">${t('n_ai')}</a><a href="${href('acc')}">${t('n_acc')}</a><a href="${href('card')}">${t('n_card')}</a><a href="${href('travel')}">${t('n_travel')}</a><a href="${href('live')}">${t('n_live')}</a><a href="${href('firm')}">${t('n_firm')}</a><a href="${href('crowd')}">${t('l4')}</a><a href="${href('price')}">${t('n_price')}</a></div><div><h4><a href="${href('crypto')}">${t('n_crypto')}</a></h4>${SUBS.map(k => `<a href="${href(k)}">${t('m_' + k)}</a>`).join('')}</div><div><h4>${t('ft_c')}</h4><a href="${home('waitlist')}">${t('join')}</a><a href="${href('about')}">${t('n_about')}</a><a href="${href('safe')}">${t('n_safe')}</a><a href="${home('licences')}">${t('n_lic')}</a><a href="${href('steps')}">${t('n_steps')}</a><a href="${home('partners')}">${t('n_part')}</a><a href="${href('help')}">${t('n_help')}</a><a href="${href('guide')}">${t('n_guide')}</a><a href="${home('film')}">${t('n_film')}</a></div></nav>
   <p>${t('ft1')}</p><p>${t('ft2')}</p>
   <button id="still" type="button">${esc(ui.motion[0])}</button>
 </div></footer>

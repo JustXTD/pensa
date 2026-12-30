@@ -21,12 +21,10 @@ const menu = $('#menu'), burger = $('#burger'), langBox = $('.lang');
 const setMenu = on => { menu.classList.toggle('open', on); burger.setAttribute('aria-expanded', on); };
 burger.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
 menu.addEventListener('click', e => e.target.closest('a') && setMenu(false));
-const has = $('.has'), more = $('#more'), setMore = on => { has.classList.toggle('open', on); more.setAttribute('aria-expanded', on); };
-more.addEventListener('click', () => setMore(!has.classList.contains('open')));
-has.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') setMore(false); });
-has.addEventListener('focusout', e => { if (!has.contains(e.relatedTarget)) setMore(false); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); setMore(false); langBox.open = false; } });
-addEventListener('click', e => { if (!langBox.contains(e.target)) langBox.open = false; if (!has.contains(e.target)) setMore(false); });
+const folds = $$('.has').map(b => [b, b.querySelector('button')]), setMore = (one, on) => folds.forEach(([b, m]) => { const v = b === one && on; b.classList.toggle('open', v); m.setAttribute('aria-expanded', v); });
+folds.forEach(([b, m]) => { m.addEventListener('click', () => setMore(b, !b.classList.contains('open'))); b.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') setMore(); }); b.addEventListener('focusout', e => { if (!b.contains(e.relatedTarget)) setMore(); }); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { setMenu(false); setMore(); langBox.open = false; } });
+addEventListener('click', e => { if (!langBox.contains(e.target)) langBox.open = false; if (!folds.some(([b]) => b.contains(e.target))) setMore(); });
 const still = $('#still'), setStill = on => { root.classList.toggle('still', on); still.textContent = T.motion[+on]; };
 setStill(store.get('pensa-still') === '1');
 still.addEventListener('click', () => { const on = !root.classList.contains('still'); setStill(on); store.set('pensa-still', on ? '1' : null); });
@@ -355,6 +353,34 @@ if ($('#globe')) {
   new IntersectionObserver(([x]) => { near = x.isIntersecting; if (near) go(); else { cancelAnimationFrame(raf); raf = 0; } }).observe(box);
   cv.addEventListener('webglcontextlost', off); document.addEventListener('visibilitychange', go); addEventListener('resize', go); still.addEventListener('click', go);
   pick(0);
+}
+
+// Konto: telefon sam przechodzi przez pięć ekranów, a kliknięcie wybiera ekran
+if ($('.acct')) {
+  const tab = $$('.tabs button'), sc = $$('.sc'), box = $('.tabs'); let at = 0, seen = false, timer = 0;
+  const show = n => { at = n; tab.forEach((b, k) => b.setAttribute('aria-pressed', k === n)); sc.forEach((e, k) => e.classList.toggle('on', k === n)); plan(); };
+  const plan = () => { clearTimeout(timer); const go = seen && !calm() && !document.hidden; box.classList.toggle('run', go); if (go) timer = setTimeout(() => show((at + 1) % sc.length), 6500); };
+  tab.forEach((b, n) => b.addEventListener('click', () => show(n)));
+  new IntersectionObserver(([e]) => { seen = e.isIntersecting; plan(); }, {threshold: .3}).observe($('.tel'));
+  document.addEventListener('visibilitychange', plan); still.addEventListener('click', plan);
+}
+
+// Dla firm: podgląd linku do zapłaty
+if ($('#linker')) {
+  const what = $('#lwhat'), sum = $('#lsum'), pay = $('#lpay'), got = $('#lgot'), slip = $('.paper .slip');
+  const val = () => { const n = parseFloat(sum.value.replace(/\s/g, '').replace(',', '.')); return n > 0 ? Math.min(99999, n) : 0; };
+  const cash = n => new Intl.NumberFormat({en: 'en-IE', pl: 'pl-PL', lv: 'lv-LV'}[lang], {style: 'currency', currency: 'EUR', minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2}).format(n);
+  const back = () => { slip.classList.remove('paid'); pay.textContent = pay.dataset[0]; got.textContent = got.dataset[0]; got.classList.remove('is'); };
+  const draw = () => { $('#lname').textContent = what.value.trim() || what.defaultValue; $('#lbig').textContent = cash(val()); pay.disabled = !val(); back(); };
+  what.addEventListener('input', draw); sum.addEventListener('input', draw);
+  pay.addEventListener('click', () => { if (slip.classList.contains('paid')) return back(); slip.classList.add('paid'); pay.textContent = pay.dataset[1]; got.textContent = '+' + cash(val()); got.classList.add('is'); });
+}
+
+// Pomoc: szuka w pytaniach i odpowiedziach, bez względu na wielkość liter i ogonki
+if ($('#hq')) {
+  const plain = s => s.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, ''), q = $('#hq'), all = $$('#answers details').map(e => [e, plain(e.textContent)]), secs = $$('#answers section');
+  const find = () => { const w = plain(q.value).split(/\s+/).filter(Boolean); let n = 0; all.forEach(([e, s]) => { const ok = w.every(x => s.includes(x)); e.hidden = !ok; n += ok; }); secs.forEach(e => { e.hidden = !e.querySelector('details:not([hidden])'); }); $('#h0').hidden = n > 0; $('#hn').textContent = w.length ? `${$('#hn').dataset.n} ${n}` : ''; $('#answers').classList.toggle('found', w.length > 0); };
+  q.addEventListener('input', find); if (q.value) find();
 }
 
 // Podgląd (GitHub Pages albo własny komputer): formularze pokazują wynik, ale niczego nie wysyłają
