@@ -5,10 +5,10 @@ export const P = {
   n_price: ['Pricing', 'Cennik', 'Cenas'],
   n_help: ['Help', 'Pomoc', 'Palīdzība'],
   n_guide: ['Guide', 'Poradnik', 'Ceļvedis'],
-  a_sub2: ['More about PensaPay', 'Więcej o PensaPay', 'Vairāk par PensaPay'],
+  a_sub2: ['More about Pensa', 'Więcej o Pensie', 'Vairāk par Pensu'],
 
   // Konto
-  t_acc: ['PensaPay account: IBAN, transfers and currencies', 'Konto PensaPay: IBAN, przelewy i waluty', 'PensaPay konts: IBAN, pārskaitījumi un valūtas'],
+  t_acc: ['Pensa account: IBAN, transfers and currencies', 'Konto Pensy: IBAN, przelewy i waluty', 'Pensas konts: IBAN, pārskaitījumi un valūtas'],
   d_acc: ['An account with its own IBAN, transfers, top-ups, searchable history and several currencies. In preparation.', 'Konto z własnym numerem IBAN, przelewami, wpłatami, historią i kilkoma walutami. W przygotowaniu.', 'Konts ar savu IBAN numuru, pārskaitījumiem, iemaksām, vēsturi un vairākām valūtām. Sagatavošanā.'],
   kt_h: ['One account, several currencies', 'Jedno konto, kilka walut', 'Viens konts, vairākas valūtas'],
   kt_p: ['Your own IBAN, transfers, top-ups and history on one screen. We plan a euro account first, with złoty, pounds and dollars next to it.', 'Własny IBAN, przelewy, wpłaty i historia na jednym ekranie. Planujemy konto w euro, a obok niego złote, funty i dolary.', 'Savs IBAN, pārskaitījumi, iemaksas un vēsture vienā ekrānā. Plānojam eiro kontu, bet līdzās tam zlotus, mārciņas un dolārus.'],
@@ -73,7 +73,7 @@ export const P = {
   kq3ap: ['We plan to start with euro. Złoty, pounds and dollars are next in our plans. We will confirm the full list before launch.', 'Chcemy zacząć od euro. W planach są złote, funty i dolary. Pełną listę potwierdzimy przed startem.', 'Plānojam sākt ar eiro. Plānos ir zloti, mārciņas un dolāri. Pilnu sarakstu apstiprināsim pirms starta.'],
 
   // Dla firm
-  t_firm: ['PensaPay for business: payment links and live selling', 'PensaPay dla firm: płatności, linki i sprzedaż na żywo', 'PensaPay uzņēmumiem: maksājumi, saites un tiešraides'],
+  t_firm: ['Pensa for business: payment links and live selling', 'Pensa dla firm: płatności, linki i sprzedaż na żywo', 'Pensa uzņēmumiem: maksājumi, saites un tiešraides'],
   d_firm: ['Take payments with a link, a QR code, your phone or during a live stream. In preparation.', 'Przyjmuj płatności linkiem, kodem QR, telefonem albo w trakcie transmisji. W przygotowaniu.', 'Pieņem maksājumus ar saiti, QR kodu, telefonu vai tiešraidē. Sagatavošanā.'],
   fm_h: ['Get paid the way you sell', 'Przyjmuj płatności tak, jak sprzedajesz', 'Saņem maksājumus tā, kā pārdod'],
   fm_p: ['At a counter, in a chat, on an invoice or in the middle of a live stream. Every payment ends up on one business account.', 'Przy ladzie, w wiadomości, na fakturze albo w środku transmisji. Każda wpłata trafia na jedno konto firmowe.', 'Pie letes, ziņā, rēķinā vai tiešraides vidū. Katrs maksājums nonāk vienā uzņēmuma kontā.'],
@@ -122,14 +122,14 @@ export const P = {
   fq1p: ['We plan the phone as a terminal in the second stage and full card acceptance in the third. You can already write to us as a partner and tell us how you sell.', 'Telefon jako terminal planujemy w drugim etapie, a pełne przyjmowanie kart w trzecim. Już teraz możesz napisać do nas jako partner i opowiedzieć, jak sprzedajesz.', 'Telefonu kā termināli plānojam otrajā posmā, bet pilnu karšu pieņemšanu trešajā. Jau tagad vari uzrakstīt mums kā partneris un pastāstīt, kā pārdod.'],
   fq2: ['Will I need a terminal?', 'Czy będę potrzebować terminala?', 'Vai vajadzēs termināli?'],
   fq2p: ['We plan for a phone with contactless to be enough. We will publish the list of supported phones before launch.', 'Planujemy, że wystarczy telefon ze zbliżeniem. Listę obsługiwanych telefonów podamy przed startem.', 'Plānojam, ka pietiks ar telefonu, kam ir bezkontakta funkcija. Atbalstīto telefonu sarakstu publicēsim pirms starta.'],
-  fq3: ['Does my customer need PensaPay?', 'Czy klient musi mieć PensaPay?', 'Vai klientam vajag PensaPay?'],
+  fq3: ['Does my customer need Pensa?', 'Czy klient musi mieć Pensę?', 'Vai klientam vajag Pensu?'],
   fq3p: ['No. A link, a QR code and a tap are meant to work with an ordinary card.', 'Nie. Link, kod QR i zbliżenie mają działać ze zwykłą kartą.', 'Nē. Saitei, QR kodam un pieskārienam jādarbojas ar parastu karti.'],
   fq4: ['Can I take crypto too?', 'Czy mogę przyjmować też krypto?', 'Vai varu pieņemt arī kripto?'],
   fq4p: ['Yes, that is planned as an option. The customer pays in a stablecoin and you choose whether to receive euro.', 'Tak, planujemy to jako opcję. Klient płaci stablecoinem, a Ty wybierasz, czy dostajesz euro.', 'Jā, plānojam to kā iespēju. Klients maksā ar stabilo monētu, bet tu izvēlies, vai saņem eiro.'],
 
   // Cennik
-  t_price: ['PensaPay pricing', 'Cennik PensaPay', 'PensaPay cenas'],
-  d_price: ['What the PensaPay price list will cover and when you will see each fee. Amounts will follow before launch.', 'Co znajdzie się w cenniku PensaPay i kiedy zobaczysz każdą opłatę. Kwoty podamy przed startem.', 'Kas būs PensaPay cenrādī un kad redzēsi katru maksu. Summas paziņosim pirms starta.'],
+  t_price: ['Pensa pricing', 'Cennik Pensy', 'Pensas cenas'],
+  d_price: ['What the Pensa price list will cover and when you will see each fee. Amounts will follow before launch.', 'Co znajdzie się w cenniku Pensy i kiedy zobaczysz każdą opłatę. Kwoty podamy przed startem.', 'Kas būs Pensas cenrādī un kad redzēsi katru maksu. Summas paziņosim pirms starta.'],
   cn_h: ['First the price, then your decision', 'Najpierw cena, potem decyzja', 'Vispirms cena, tad lēmums'],
   cn_p: ['We are still setting the amounts and will publish them before launch. The rule is ready: you see the fee before you confirm, not on your statement.', 'Kwoty jeszcze ustalamy i podamy je przed startem. Zasada jest gotowa: opłatę widzisz przed potwierdzeniem, a nie dopiero na wyciągu.', 'Summas vēl nosakām un paziņosim pirms starta. Princips ir gatavs: maksu redzi pirms apstiprināšanas, nevis tikai izrakstā.'],
   cn_y: ['You send', 'Wysyłasz', 'Tu sūti'],
@@ -158,8 +158,8 @@ export const P = {
   nq3p: ['They can. For payment accounts, EU rules require at least two months’ notice, and you can close the account free of charge before the change applies.', 'Mogą. Przy kontach płatniczych przepisy UE wymagają co najmniej dwóch miesięcy uprzedzenia, a przed zmianą możesz bezpłatnie zamknąć konto.', 'Var. Maksājumu kontiem ES noteikumi prasa paziņot vismaz divus mēnešus iepriekš, un pirms izmaiņām kontu vari slēgt bez maksas.'],
 
   // Pomoc
-  t_help: ['Help: every PensaPay question in one place', 'Pomoc: wszystkie pytania o PensaPay', 'Palīdzība: visi jautājumi par PensaPay'],
-  d_help: ['Search the answers about the account, card, travel, crypto and security in PensaPay.', 'Przeszukaj odpowiedzi o koncie, karcie, podróżach, krypto i bezpieczeństwie w PensaPay.', 'Meklē atbildes par kontu, karti, ceļojumiem, kripto un drošību PensaPay.'],
+  t_help: ['Help: every Pensa question in one place', 'Pomoc: wszystkie pytania o Pensę', 'Palīdzība: visi jautājumi par Pensu'],
+  d_help: ['Search the answers about the account, card, travel, crypto and security in Pensa.', 'Przeszukaj odpowiedzi o koncie, karcie, podróżach, krypto i bezpieczeństwie w Pensie.', 'Meklē atbildes par kontu, karti, ceļojumiem, kripto un drošību Pensā.'],
   hp_h: ['What would you like to know?', 'O co chcesz zapytać?', 'Ko vēlies uzzināt?'],
   hp_l: ['Search the questions', 'Szukaj w pytaniach', 'Meklēt jautājumos'],
   hp_e: ['For example: card, IBAN, bank', 'Na przykład: karta, IBAN, bank', 'Piemēram: karte, IBAN, banka'],
@@ -172,7 +172,7 @@ export const P = {
   t_guide: ['Guide: money and travel in plain words', 'Poradnik: pieniądze i podróże prostymi słowami', 'Ceļvedis: nauda un ceļojumi vienkāršos vārdos'],
   d_guide: ['Short articles on hotel deposits, IBAN numbers, transfers, cancelled flights and fake payment pages.', 'Krótkie artykuły o kaucji w hotelu, numerze IBAN, przelewach, odwołanym locie i fałszywych stronach płatności.', 'Īsi raksti par viesnīcas depozītu, IBAN, pārskaitījumiem, atceltu lidojumu un viltotām maksājumu lapām.'],
   pg_h: ['Money and travel, in plain words', 'Pieniądze i podróże prostymi słowami', 'Nauda un ceļojumi vienkāršos vārdos'],
-  pg_p: ['Short articles with no small print. Useful with or without PensaPay.', 'Krótkie artykuły bez drobnego druku. Przydadzą się z PensaPay i bez niej.', 'Īsi raksti bez sīkās drukas. Noderēs ar PensaPay un bez tās.'],
+  pg_p: ['Short articles with no small print. Useful with or without Pensa.', 'Krótkie artykuły bez drobnego druku. Przydadzą się z Pensą i bez niej.', 'Īsi raksti bez sīkās drukas. Noderēs ar Pensu un bez tās.'],
   pg_o: ['Read next', 'Czytaj dalej', 'Lasi tālāk'],
   pg_d: ['General information, not legal or financial advice. Checked in December 2026.', 'Informacje ogólne, nie porada prawna ani finansowa. Sprawdzone w grudniu 2026.', 'Vispārīga informācija, nevis juridisks vai finanšu padoms. Pārbaudīts 2026. gada decembrī.']
 };

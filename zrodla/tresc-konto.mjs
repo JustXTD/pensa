@@ -1,7 +1,7 @@
 // Globus przelewów na stronie głównej (angielski, polski, łotewski)
 export const K = {
   gl_h: ['From city to city', 'Z miasta do miasta', 'No pilsētas uz pilsētu'],
-  gl_p: ['A transfer in PensaPay should take as long as sending a message. You pick the person and the amount, we find the route.', 'Przelew w PensaPay ma być tak prosty jak wiadomość. Ty wybierasz osobę i kwotę, my szukamy drogi.', 'Pārskaitījumam PensaPay jābūt tikpat vienkāršam kā ziņai. Tu izvēlies cilvēku un summu, mēs atrodam ceļu.'],
+  gl_p: ['A transfer in Pensa should take as long as sending a message. You pick the person and the amount, we find the route.', 'Przelew w Pensie ma być tak prosty jak wiadomość. Ty wybierasz osobę i kwotę, my szukamy drogi.', 'Pārskaitījumam Pensā jābūt tikpat vienkāršam kā ziņai. Tu izvēlies cilvēku un summu, mēs atrodam ceļu.'],
   gl_l: ['Choose a transfer', 'Wybierz przelew', 'Izvēlies pārskaitījumu'],
   gl_a: ['Globe with example transfers between cities. Drag to turn it.', 'Globus z przykładowymi przelewami między miastami. Przeciągnij, żeby go obrócić.', 'Globuss ar pārskaitījumu piemēriem starp pilsētām. Velc, lai pagrieztu.'],
   gl_n: ['Example routes and amounts. In preparation: we will name the countries before launch.', 'Przykładowe trasy i kwoty. W przygotowaniu: kraje podamy przed startem.', 'Maršrutu un summu piemēri. Sagatavošanā: valstis paziņosim pirms starta.'],

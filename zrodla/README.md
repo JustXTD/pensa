@@ -1,4 +1,4 @@
-# PensaPay: pliki źródłowe
+# Pensa: pliki źródłowe
 
 Z tego folderu powstaje strona, która leży piętro wyżej.
 

@@ -35,7 +35,7 @@ export const A = {
 
   ai_q1: ['A weekend in Lisbon for €500', 'Weekend w Lizbonie za 500 €', 'Nedēļas nogale Lisabonā par 500 €'],
   au_h: ['One question. The whole plan.', 'Jedno pytanie. Gotowy plan.', 'Viens jautājums. Gatavs plāns.'],
-  au_p: ['Pensa AI is a travel adviser inside the PensaPay app. It fits a trip into your budget, explains holds and picks the route for a transfer.', 'Pensa AI to doradca podróżny w aplikacji PensaPay. Układa wyjazd w Twoim budżecie, tłumaczy blokady i dobiera trasę przelewu.', 'Pensa AI ir ceļojumu padomdevējs PensaPay lietotnē. Tas saliek ceļojumu tavā budžetā, izskaidro rezervētās summas un izvēlas pārskaitījuma ceļu.'],
+  au_p: ['Pensa AI is a travel adviser inside the Pensa app. It fits a trip into your budget, explains holds and picks the route for a transfer.', 'Pensa AI to doradca podróżny w aplikacji Pensa. Układa wyjazd w Twoim budżecie, tłumaczy blokady i dobiera trasę przelewu.', 'Pensa AI ir ceļojumu padomdevējs Pensas lietotnē. Tas saliek ceļojumu tavā budžetā, izskaidro rezervētās summas un izvēlas pārskaitījuma ceļu.'],
   au_n: ['Pensa AI is in preparation. The answers and prices on this page are examples we wrote.', 'Pensa AI jest w przygotowaniu. Odpowiedzi i ceny na tej stronie to przykłady, które sami napisaliśmy.', 'Pensa AI tiek gatavots. Atbildes un cenas šajā lapā ir mūsu uzrakstīti piemēri.'],
 
   ac_h: ['Try a conversation', 'Zobacz przykładową rozmowę', 'Apskati sarunas piemēru'],

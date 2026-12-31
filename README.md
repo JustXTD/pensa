@@ -1,6 +1,6 @@
-# PensaPay
+# Pensa
 
-Website of PensaPay in English, Polish, Latvian, German, French, Spanish and Italian. Static HTML, CSS and JavaScript, no build step needed to host it.
+Website of Pensa in English, Polish, Latvian, German, French, Spanish and Italian. Static HTML, CSS and JavaScript, no build step needed to host it.
 
 - `index.html`, `card.html`, `travel.html`, `live-shopping.html`, `crypto.html`, `about.html`, `security.html`, `pensa-ai.html`, `crowdfunding.html` and others: English pages
 - `pl/`, `lv/`, `de/`, `fr/`, `es/`, `it/`: the other languages

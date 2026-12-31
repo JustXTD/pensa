@@ -222,7 +222,7 @@ ${faq([['f1', 'f1p'], ['f2', 'f2p'], ['f3', 'f3p'], ['f6', 'f6p'], ['f7', 'f7p']
 
     card: () => `${opener()}
 <section class="demo" id="tapdemo"><div class="wrap"><div class="head"><h2>${t('cd_h')}</h2><p>${t('cd_p')}</p></div>
-  <div class="two"><div class="stagebox"><div class="term"><div class="lcd"><b id="tsum">${t('cd_tap')}</b><span id="tmsg">PensaPay</span></div><div class="keys">${'<i></i>'.repeat(9)}</div></div><img id="tcard" src="${a('img/karta.webp')}" width="900" height="620" alt=""></div>
+  <div class="two"><div class="stagebox"><div class="term"><div class="lcd"><b id="tsum">${t('cd_tap')}</b><span id="tmsg">Pensa</span></div><div class="keys">${'<i></i>'.repeat(9)}</div></div><img id="tcard" src="${a('img/karta.webp')}" width="900" height="620" alt=""></div>
   <div class="ctrl"><div class="seg"><button type="button" data-pay="7">${t('cd_pay')}</button><button type="button" data-hold="312">${t('cd_hold')}</button></div>
     <div class="purse" aria-live="polite"><p><span>${t('avail')}</span><b id="pa"></b></p><p><span>${t('held')}</span><b id="ph"></b></p><p><span>${t('spent')}</span><b id="ps"></b></p></div><div class="split" aria-hidden="true"><i class="a"></i><i class="h"></i><i class="s"></i></div><small>${t('sample')}</small></div></div></div></section>
 ${trio(['c1', 'c2', 'c3'])}${flow('cf_h', 'cf')}${cmp('cv_h', 'cv_', 3, t('c1'), t('c2'))}${when('cw_h', 'cw', 3, 'ink')}${faq([['cq1', 'cq1p'], ['cq3', 'cq3p'], ['cq2', 'cq2p'], ['f7', 'f7p'], ['f3', 'f3p'], ['f4', 'f4p']])}${next}`,
@@ -385,7 +385,7 @@ ${top}
 ${body}
 </main>
 <footer><div class="wrap">
-  <img class="flogo" src="${a('logo-full.png')}" width="1272" height="398" alt="PensaPay" loading="lazy">
+  <img class="flogo" src="${a('logo-full.png')}" width="1272" height="398" alt="Pensa" loading="lazy">
   <nav aria-label="${t('a_foot')}"><div><h4>${t('ft_p')}</h4><a href="${href('ai')}">${t('n_ai')}</a><a href="${href('acc')}">${t('n_acc')}</a><a href="${href('card')}">${t('n_card')}</a><a href="${href('travel')}">${t('n_travel')}</a><a href="${href('live')}">${t('n_live')}</a><a href="${href('firm')}">${t('n_firm')}</a><a href="${href('crowd')}">${t('l4')}</a><a href="${href('price')}">${t('n_price')}</a></div><div><h4><a href="${href('crypto')}">${t('n_crypto')}</a></h4>${SUBS.map(k => `<a href="${href(k)}">${t('m_' + k)}</a>`).join('')}</div><div><h4>${t('ft_c')}</h4><a href="${home('waitlist')}">${t('join')}</a><a href="${href('about')}">${t('n_about')}</a><a href="${href('safe')}">${t('n_safe')}</a><a href="${home('licences')}">${t('n_lic')}</a><a href="${href('steps')}">${t('n_steps')}</a><a href="${home('partners')}">${t('n_part')}</a><a href="${href('help')}">${t('n_help')}</a><a href="${href('guide')}">${t('n_guide')}</a><a href="${href('press')}">${t('n_press')}</a><a href="${home('film')}">${t('n_film')}</a></div></nav>
   <p>${t('ft1')}</p><p>${t('ft2')}</p><p>${t('ft3')}</p>
   <button id="still" type="button">${esc(ui.motion[0])}</button>

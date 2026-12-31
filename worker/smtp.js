@@ -11,7 +11,7 @@ export const mailReady = env => !!(env.SMTP_HOST && env.SMTP_USER && env.SMTP_PA
 export async function sendMail(env, {to, subject, text, replyTo}) {
   const from = env.SMTP_USER, domain = from.split('@')[1];
   const data = [
-    `From: PensaPay <${from}>`, `To: <${to}>`, ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
+    `From: Pensa <${from}>`, `To: <${to}>`, ...(replyTo ? [`Reply-To: <${replyTo}>`] : []),
     `Subject: ${head(subject)}`, `Date: ${new Date().toUTCString().replace('GMT', '+0000')}`, `Message-ID: <${crypto.randomUUID()}@${domain}>`,
     'MIME-Version: 1.0', 'Content-Type: text/plain; charset=utf-8', 'Content-Transfer-Encoding: base64', '',
     b64(text.replace(/\r?\n/g, '\r\n')).replace(/.{76}/g, '$&\r\n'), '.'
