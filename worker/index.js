@@ -1,7 +1,7 @@
 // Formularze pensapay.com: kolejka do bety (/api/waitlist) i kontakt (/api/contact). Reszta to zwykłe pliki strony.
 import {mailReady, sendMail} from './smtp.js';
 
-const HOUR = 3600e3, DAY = 24 * HOUR;
+const HOUR = 3600e3;
 const LANGS = ['en', 'pl', 'lv', 'de', 'fr', 'es', 'it'], TOPICS = ['travel', 'live', 'payments', 'media', 'investor', 'other'];
 const json = (o, status = 200) => Response.json(o, {status, headers: {'cache-control': 'no-store'}});
 class Stop extends Error { constructor(code, status = 400) { super(code); this.code = code; this.status = status; } }
@@ -20,30 +20,20 @@ async function limit(env, what, who, max) {
   if (n > max) throw new Stop('many', 429);
 }
 
+// Jeden list, wysyłany od razu po zapisie. Kto kliknie pierwszy link, potwierdza, że e-mail jest jego
 const MAILS = {
-  confirm: {
-    en: ['Confirm your place in the Pensa queue', l => `Hi,\n\nto get your place in the queue for the Pensa closed beta, open this link and press “Confirm”:\n\n${l}\n\nThe link works for 48 hours. If you did not sign up, ignore this message and we will delete your address.\n\nPensa`],
-    pl: ['Potwierdź miejsce w kolejce do Pensy', l => `Cześć,\n\nżeby dostać miejsce w kolejce do zamkniętej bety Pensy, otwórz ten link i kliknij „Potwierdzam”:\n\n${l}\n\nLink działa 48 godzin. Jeśli to nie Ty, zignoruj tę wiadomość, a my usuniemy Twój adres.\n\nPensa`],
-    lv: ['Apstiprini savu vietu Pensas rindā', l => `Sveiki!\n\nLai saņemtu vietu rindā uz Pensas slēgto beta versiju, atver šo saiti un nospied “Apstiprināt”:\n\n${l}\n\nSaite darbojas 48 stundas. Ja tu nepieteicies, ignorē šo ziņu, un mēs izdzēsīsim tavu adresi.\n\nPensa`],
-    de: ['Bestätige deinen Platz auf der Pensa-Warteliste', l => `Hallo,\n\num deinen Platz auf der Warteliste für die geschlossene Pensa-Beta zu bekommen, öffne diesen Link und klicke auf „Bestätigen“:\n\n${l}\n\nDer Link gilt 48 Stunden. Wenn du dich nicht angemeldet hast, ignoriere diese Nachricht. Wir löschen dann deine Adresse.\n\nPensa`],
-    fr: ['Confirmez votre place dans la file d’attente Pensa', l => `Bonjour,\n\nPour obtenir votre place dans la file d’attente de la bêta fermée Pensa, ouvrez ce lien et cliquez sur « Confirmer » :\n\n${l}\n\nLe lien est valable 48 heures. Si cette inscription ne vient pas de vous, ignorez ce message et nous supprimerons votre adresse.\n\nPensa`],
-    es: ['Confirma tu puesto en la cola de Pensa', l => `Hola:\n\nPara conseguir tu puesto en la cola de la beta cerrada de Pensa, abre este enlace y pulsa «Confirmar»:\n\n${l}\n\nEl enlace funciona durante 48 horas. Si no te has apuntado, ignora este mensaje y borraremos tu dirección.\n\nPensa`],
-    it: ['Conferma il tuo posto in coda per Pensa', l => `Ciao,\n\nper avere un posto in coda per la beta chiusa di Pensa, apri questo link e premi «Conferma»:\n\n${l}\n\nIl link funziona per 48 ore. Se non hai fatto tu l’iscrizione, ignora questo messaggio e cancelleremo il tuo indirizzo.\n\nPensa`]
-  },
-  welcome: {
-    en: ['You are in the Pensa queue', (me, ref, out) => `Hi,\n\nyou are in the queue. Check your place here:\n${me}\n\nInvite friends with your link. Each one who confirms their email moves you up to 10 places forward:\n${ref}\n\nTo leave the queue and delete your email:\n${out}\n\nThe first and last links are only for you, so do not forward this message.\n\nPensa`],
-    pl: ['Jesteś w kolejce do Pensy', (me, ref, out) => `Cześć,\n\njesteś w kolejce. Swoje miejsce sprawdzisz tutaj:\n${me}\n\nZapraszaj znajomych swoim linkiem. Każdy, kto potwierdzi e-mail, przesuwa Cię o maksymalnie 10 miejsc do przodu:\n${ref}\n\nŻeby opuścić kolejkę i usunąć swój e-mail:\n${out}\n\nPierwszy i ostatni link są tylko dla Ciebie, więc nie przesyłaj tej wiadomości dalej.\n\nPensa`],
-    lv: ['Tu esi Pensas rindā', (me, ref, out) => `Sveiki!\n\nTu esi rindā. Savu vietu vari pārbaudīt šeit:\n${me}\n\nUzaicini draugus ar savu saiti. Katrs, kurš apstiprinās e-pastu, pavirzīs tevi līdz 10 vietām uz priekšu:\n${ref}\n\nLai pamestu rindu un izdzēstu savu e-pastu:\n${out}\n\nPirmā un pēdējā saite ir tikai tev, tāpēc nepārsūti šo ziņu.\n\nPensa`],
-    de: ['Du stehst auf der Pensa-Warteliste', (me, ref, out) => `Hallo,\n\ndu stehst auf der Warteliste. Deinen Platz siehst du hier:\n${me}\n\nLade Freunde mit deinem Link ein. Für jede Person, die ihre E-Mail bestätigt, rückst du bis zu 10 Plätze vor:\n${ref}\n\nWarteliste verlassen und E-Mail löschen:\n${out}\n\nDer erste und der letzte Link sind nur für dich. Leite diese Nachricht deshalb nicht weiter.\n\nPensa`],
-    fr: ['Vous êtes dans la file d’attente Pensa', (me, ref, out) => `Bonjour,\n\nVous êtes dans la file d’attente. Consultez votre place ici :\n${me}\n\nInvitez vos amis avec votre lien. Chaque personne qui confirme son e-mail vous fait avancer de 10 places au maximum :\n${ref}\n\nPour quitter la file et supprimer votre e-mail :\n${out}\n\nLe premier et le dernier lien vous sont personnels. Ne transférez donc pas ce message.\n\nPensa`],
-    es: ['Ya estás en la cola de Pensa', (me, ref, out) => `Hola:\n\nYa estás en la cola. Consulta tu puesto aquí:\n${me}\n\nInvita a tus amigos con tu enlace. Cada persona que confirme su correo te hace avanzar hasta 10 puestos:\n${ref}\n\nPara salir de la cola y borrar tu correo:\n${out}\n\nEl primer enlace y el último son solo para ti, así que no reenvíes este mensaje.\n\nPensa`],
-    it: ['Sei in coda per Pensa', (me, ref, out) => `Ciao,\n\nsei in coda. Controlla il tuo posto qui:\n${me}\n\nInvita i tuoi amici con il tuo link. Ogni persona che conferma la propria email ti fa avanzare di massimo 10 posti:\n${ref}\n\nPer uscire dalla coda e cancellare la tua email:\n${out}\n\nIl primo e l’ultimo link sono solo per te, quindi non inoltrare questo messaggio.\n\nPensa`]
-  }
+  en: ['You are on the Pensa waitlist', (me, ref, out) => `Hi,\n\nyou are on the Pensa waitlist. We will keep you posted and email you as soon as the app launches.\n\nConfirm your email and see your place:\n${me}\n\nInvite friends with your link. Each one who joins and confirms their email moves you up to 10 places forward:\n${ref}\n\nIf you did not sign up or want to leave the list, delete your email here:\n${out}\n\nThe first and last links are only for you, so do not forward this message.\n\nPensa`],
+  pl: ['Jesteś na liście oczekujących Pensy', (me, ref, out) => `Cześć,\n\njesteś na liście oczekujących Pensy. Będziemy informować Cię na bieżąco i napiszemy, gdy tylko aplikacja wyjdzie.\n\nPotwierdź e-mail i zobacz swoje miejsce:\n${me}\n\nZapraszaj znajomych swoim linkiem. Każdy, kto się zapisze i potwierdzi e-mail, przesuwa Cię o maksymalnie 10 miejsc do przodu:\n${ref}\n\nJeśli to nie Ty albo chcesz się wypisać, tutaj usuniesz swój e-mail:\n${out}\n\nPierwszy i ostatni link są tylko dla Ciebie, więc nie przesyłaj tej wiadomości dalej.\n\nPensa`],
+  lv: ['Tu esi Pensas gaidīšanas sarakstā', (me, ref, out) => `Sveiki!\n\nTu esi Pensas gaidīšanas sarakstā. Mēs tevi regulāri informēsim un uzrakstīsim, tiklīdz lietotne iznāks.\n\nApstiprini e-pastu un apskati savu vietu:\n${me}\n\nUzaicini draugus ar savu saiti. Katrs, kurš pieteiksies un apstiprinās e-pastu, pavirzīs tevi līdz 10 vietām uz priekšu:\n${ref}\n\nJa tu nepieteicies vai vēlies izrakstīties, šeit vari izdzēst savu e-pastu:\n${out}\n\nPirmā un pēdējā saite ir tikai tev, tāpēc nepārsūti šo ziņu.\n\nPensa`],
+  de: ['Du stehst auf der Pensa-Warteliste', (me, ref, out) => `Hallo,\n\ndu stehst auf der Pensa-Warteliste. Wir halten dich auf dem Laufenden und schreiben dir, sobald die App erscheint.\n\nBestätige deine E-Mail und sieh dir deinen Platz an:\n${me}\n\nLade Freunde mit deinem Link ein. Für jede Person, die sich einträgt und ihre E-Mail bestätigt, rückst du bis zu 10 Plätze vor:\n${ref}\n\nDu hast dich nicht eingetragen oder möchtest die Liste verlassen? Hier löschst du deine E-Mail:\n${out}\n\nDer erste und der letzte Link sind nur für dich. Leite diese Nachricht deshalb nicht weiter.\n\nPensa`],
+  fr: ['Vous êtes sur la liste d’attente de Pensa', (me, ref, out) => `Bonjour,\n\nVous êtes sur la liste d’attente de Pensa. Nous vous tiendrons au courant et vous écrirons dès la sortie de l’appli.\n\nConfirmez votre e-mail et consultez votre place :\n${me}\n\nInvitez vos amis avec votre lien. Chaque personne qui s’inscrit et confirme son e-mail vous fait avancer de 10 places au maximum :\n${ref}\n\nSi cette inscription ne vient pas de vous ou si vous voulez quitter la liste, supprimez votre e-mail ici :\n${out}\n\nLe premier et le dernier lien vous sont personnels. Ne transférez donc pas ce message.\n\nPensa`],
+  es: ['Ya estás en la lista de espera de Pensa', (me, ref, out) => `Hola:\n\nYa estás en la lista de espera de Pensa. Te mantendremos al día y te escribiremos en cuanto salga la app.\n\nConfirma tu correo y consulta tu puesto:\n${me}\n\nInvita a tus amigos con tu enlace. Cada persona que se apunte y confirme su correo te hace avanzar hasta 10 puestos:\n${ref}\n\nSi no te has apuntado o quieres salir de la lista, borra tu correo aquí:\n${out}\n\nEl primer enlace y el último son solo para ti, así que no reenvíes este mensaje.\n\nPensa`],
+  it: ['Sei nella lista d’attesa di Pensa', (me, ref, out) => `Ciao,\n\nsei nella lista d’attesa di Pensa. Ti terremo al corrente e ti scriveremo appena esce l’app.\n\nConferma la tua email e guarda il tuo posto:\n${me}\n\nInvita i tuoi amici con il tuo link. Ogni persona che si iscrive e conferma la propria email ti fa avanzare di massimo 10 posti:\n${ref}\n\nSe non hai fatto tu l’iscrizione o vuoi uscire dalla lista, cancella qui la tua email:\n${out}\n\nIl primo e l’ultimo link sono solo per te, quindi non inoltrare questo messaggio.\n\nPensa`]
 };
-const welcome = (env, r) => { const h = home(env, r.lang), [subject, body] = MAILS.welcome[r.lang]; return sendMail(env, {to: r.email, subject, text: body(`${h}?me=${r.token}`, `${h}?ref=${r.code}`, `${h}?leave=${r.token}`)}); };
+const welcome = (env, r) => { const h = home(env, r.lang), [subject, body] = MAILS[r.lang]; return sendMail(env, {to: r.email, subject, text: body(`${h}?me=${r.token}`, `${h}?ref=${r.code}`, `${h}?leave=${r.token}`)}); };
 
 async function view(env, token, lang) {
-  const r = token && await env.DB.prepare('SELECT code, place, token, (SELECT COUNT(*) FROM waitlist f WHERE f.ref = w.code AND f.place IS NOT NULL) AS friends FROM waitlist w WHERE token = ? AND place IS NOT NULL').bind(token).first();
+  const r = token && await env.DB.prepare('SELECT code, place, token, (SELECT COUNT(*) FROM waitlist f WHERE f.ref = w.code AND f.confirmed_at IS NOT NULL) AS friends FROM waitlist w WHERE token = ? AND place IS NOT NULL').bind(token).first();
   if (!r) throw new Stop('bad');
   return json({place: r.place, friends: r.friends, code: r.code, token: r.token, link: `${home(env, lang)}?ref=${r.code}`});
 }
@@ -57,32 +47,26 @@ async function waitlist(f, env, ctx, ip, lang) {
     if (!mailReady(env)) throw new Stop('setup', 503);
     await limit(env, 'join-ip', ip, 10); await limit(env, 'join-mail', email, 3);
     const ref = /^[a-z0-9]{8}$/.test(text(f, 'ref', 20)) ? text(f, 'ref', 20) : null;
-    const row = await env.DB.prepare(`INSERT INTO waitlist (email, lang, code, ref, confirm, confirm_until, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
-      ON CONFLICT(email) DO UPDATE SET lang = ?2, ref = CASE WHEN place IS NULL THEN COALESCE(?4, ref) ELSE ref END,
-        confirm = CASE WHEN place IS NULL THEN ?5 END, confirm_until = CASE WHEN place IS NULL THEN ?6 END
-      RETURNING *`).bind(email, lang, hex(4), ref, hex(24), now + 2 * DAY, now).first();
-    // Kto już jest w kolejce, dostaje przypomnienie. Odpowiedź na stronie jest zawsze taka sama, więc nie zdradza, czyj e-mail jest na liście
-    if (row.place) await welcome(env, row);
-    else { const [subject, body] = MAILS.confirm[lang]; await sendMail(env, {to: email, subject, text: body(`${home(env, lang)}?confirm=${row.confirm}`)}); }
+    // Od razu miejsce na końcu kolejki. Kto już na niej jest, zostaje na swoim miejscu i dostaje przypomnienie.
+    // Odpowiedź na stronie jest zawsze taka sama, więc nie zdradza, czyj e-mail jest na liście
+    const row = await env.DB.prepare(`INSERT INTO waitlist (email, lang, code, ref, token, place, created_at)
+      VALUES (?1, ?2, ?3, ?4, ?5, (SELECT COALESCE(MAX(place), 0) + 1 FROM waitlist), ?6)
+      ON CONFLICT(email) DO UPDATE SET lang = ?2, token = COALESCE(token, ?5), place = COALESCE(place, excluded.place), confirm = NULL, confirm_until = NULL
+      RETURNING *`).bind(email, lang, hex(4), ref, hex(24), now).first();
+    await welcome(env, row);
     return json({ok: true});
   }
 
-  if (what === 'confirm') {
-    if (!token) throw new Stop('bad');
-    const mine = hex(24), R = '(SELECT ref FROM waitlist WHERE token = ?1)', P = `(SELECT place FROM waitlist WHERE code = ${R})`;
-    // Wszystko w jednej transakcji: nowe miejsce na końcu, a zapraszający o najwyżej 10 miejsc do przodu
-    const [done] = await env.DB.batch([
-      env.DB.prepare('UPDATE waitlist SET token = ?1, place = (SELECT COALESCE(MAX(place), 0) + 1 FROM waitlist), confirmed_at = ?2, confirm = NULL, confirm_until = NULL WHERE confirm = ?3 AND confirm_until > ?2 AND place IS NULL').bind(mine, now, token),
-      env.DB.prepare(`UPDATE waitlist SET place = place + 1 WHERE place < ${P} AND place >= ${P} - 10`).bind(mine),
-      env.DB.prepare(`UPDATE waitlist SET place = MAX(1, place - 10) WHERE place IS NOT NULL AND code = ${R}`).bind(mine)
+  if (what === 'status') {
+    // Pierwsze wejście z listu potwierdza e-mail i przesuwa zapraszającego o najwyżej 10 miejsc do przodu, w jednej transakcji
+    const R = '(SELECT ref FROM waitlist WHERE token = ?1 AND confirmed_at IS NULL)', P = `(SELECT place FROM waitlist WHERE code = ${R})`;
+    if (token) await env.DB.batch([
+      env.DB.prepare(`UPDATE waitlist SET place = place + 1 WHERE place < ${P} AND place >= ${P} - 10`).bind(token),
+      env.DB.prepare(`UPDATE waitlist SET place = MAX(1, place - 10) WHERE place IS NOT NULL AND code = ${R}`).bind(token),
+      env.DB.prepare('UPDATE waitlist SET confirmed_at = ?2 WHERE token = ?1 AND confirmed_at IS NULL').bind(token, now)
     ]);
-    if (!done.meta.changes) throw new Stop('bad');
-    const row = await env.DB.prepare('SELECT * FROM waitlist WHERE token = ?').bind(mine).first();
-    ctx.waitUntil(welcome(env, row).catch(e => console.error('welcome', e.message)));
-    return view(env, mine, lang);
+    return view(env, token, lang);
   }
-
-  if (what === 'status') return view(env, token, lang);
 
   if (what === 'leave') {
     if (!token) throw new Stop('bad');
@@ -125,9 +109,8 @@ export default {
       return json({error: 'fail'}, 500);
     }
   },
-  // Raz dziennie: niepotwierdzone zapisy po 48 godzinach i stare liczniki prób znikają
+  // Raz dziennie znikają stare liczniki prób
   async scheduled(_, env) {
-    const now = Date.now();
-    await env.DB.batch([env.DB.prepare('DELETE FROM waitlist WHERE place IS NULL AND confirm_until < ?').bind(now), env.DB.prepare('DELETE FROM hits WHERE until < ?').bind(now)]);
+    await env.DB.prepare('DELETE FROM hits WHERE until < ?').bind(Date.now()).run();
   }
 };

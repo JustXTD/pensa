@@ -420,16 +420,15 @@ if ($('#join')) {
     try { await post(api, body({do: 'join', email: m.value, website: form.website.value, ref: store.get('pensa-ref') || ''})); form.hidden = true; say(T.check); } catch (x) { err(x); }
     b.disabled = false;
   });
-  // Linki z e-maila: ?confirm=, ?me= i ?leave=. Zmiana dopiero po kliknięciu, bo programy pocztowe same otwierają linki.
+  // Linki z e-maila: ?me= i ?leave=. Usunięcie dopiero po kliknięciu, bo programy pocztowe same otwierają linki.
   const ask = (text, label, run) => { form.hidden = true; $('#mine').hidden = true; const box = document.createElement('span'), b = document.createElement('button'); box.className = 'ask'; b.className = 'btn ink'; b.textContent = label; b.type = 'button'; box.append(text, b); out.replaceChildren(box); b.addEventListener('click', async () => { b.disabled = true; try { await run(); } catch (x) { err(x); } }); };
   const status = async t => { const d = await post(api, body({do: 'status', token: t})); mine(d); store.set('pensa-me', t); };
-  const c = q.get('confirm'), l = q.get('leave'), me = q.get('me') || store.get('pensa-me');
+  const l = q.get('leave'), me = q.get('me') || store.get('pensa-me');
   if (!preview) {
-    if (c || l || q.get('me')) history.replaceState(null, '', location.pathname + '#waitlist');
-    if (c) ask(T.confirmQ, T.confirmB, async () => { const d = await post(api, body({do: 'confirm', token: c})); store.set('pensa-me', d.token); mine(d); say(T.in); });
-    else if (l) ask(T.leaveQ, T.leaveB, async () => { await post(api, body({do: 'leave', token: l})); store.set('pensa-me', null); say(T.gone); });
-    else if (me) status(me).catch(x => { if (x === 'bad') store.set('pensa-me', null); });
-    if (c || l || q.get('me')) $('#waitlist').scrollIntoView();
+    if (l || q.get('me')) history.replaceState(null, '', location.pathname + '#waitlist');
+    if (l) ask(T.leaveQ, T.leaveB, async () => { await post(api, body({do: 'leave', token: l})); store.set('pensa-me', null); say(T.gone); });
+    else if (me) status(me).then(() => { if (q.get('me')) say(T.in); }).catch(x => { if (q.get('me')) err(x); if (x === 'bad') store.set('pensa-me', null); });
+    if (l || q.get('me')) $('#waitlist').scrollIntoView();
   }
 }
 
